@@ -11,7 +11,7 @@ const TREND = [
   { p: "Month 6", prevented: 17, precision: 90, beforeDraft2b: 84 },
 ];
 
-const OKRS: { o: string; krs: [string, string][] }[] = [
+const OKRS: { o: string; krs: [string, string, string?][] }[] = [
   {
     o: "North Star: prevent wrongful rejections and recover verified ITC",
     krs: [
@@ -23,7 +23,7 @@ const OKRS: { o: string; krs: [string, string][] }[] = [
     o: "Guardrails: never trade safety for speed",
     krs: [
       ["False acceptance rate (sampled audit)", "< 1%"],
-      ["Human override rate", "Monitor: rising = model drift"],
+      ["Human override rate", "Alert if > 20%", "A rising override rate can signal model drift or a rules gap."],
     ],
   },
   {
@@ -50,12 +50,13 @@ export default function Dashboard() {
           <div key={x.o} className="card">
             <div className="text-sm font-semibold">{x.o}</div>
             <div className="mt-3 space-y-3">
-              {x.krs.map(([k, target]) => (
+              {x.krs.map(([k, target, note]) => (
                 <div key={k} className="rounded-lg border border-line/70 p-3">
                   <div className="text-xs text-slate-500">{k}</div>
                   <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Pilot target (illustrative)</div>
                   <div className="text-xl font-bold">{target}</div>
                   <div className="text-xs text-slate-500">Baseline: measured in pilot</div>
+                  {note && <div className="mt-1 text-[11px] text-muted">{note}</div>}
                 </div>
               ))}
             </div>

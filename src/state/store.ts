@@ -1,5 +1,6 @@
 "use client";
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import type { ExceptionStatus, ItcStatus } from "@/data/types";
 import { invoices, HERO_TYPO_A, HERO_TYPO_B, CREDIT_NOTE } from "@/data/invoices";
 import { DEMO } from "@/data/calendar";
@@ -32,7 +33,7 @@ interface State {
   audit: AuditEntry[];
   clock: number;
   decide: (invoiceId: string, d: Decision) => void;
-  approveEmail: (subject: string, body: string, invoiceIds: string[]) => void;
+  approveEmail: (subject: string, body: string, invoiceIds: string[], opts?: { auto?: boolean }) => void;
   simulate: () => void;
   reset: () => void;
 }
@@ -75,7 +76,14 @@ function nextTime(clock: number) {
   return `12 Dec 2026 ${String(10 + Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
-export const useDemo = create<State>((set, get) => ({
+/**
+ * Demo state persists in sessionStorage so a refresh or a direct link keeps progress
+ * (closing the tab starts fresh). skipHydration avoids SSR/client mismatches: the Shell
+ * calls useDemo.persist.rehydrate() after mount.
+ */
+export const useDemo = create<State>()(
+  persist(
+    (set, get) => ({
   ...seed(),
 
   decide: (invoiceId, d) =>
@@ -91,7 +99,7 @@ export const useDemo = create<State>((set, get) => ({
       };
     }),
 
-  approveEmail: (subject, body, invoiceIds) =>
+  approveEmail: (subject, body, invoiceIds, opts) =>
     set((s) => {
       const status = { ...s.status };
       for (const id of invoiceIds) {
@@ -105,7 +113,9 @@ export const useDemo = create<State>((set, get) => ({
         clock: s.clock + 1,
         audit: [
           ...s.audit,
-          { at: nextTime(s.clock), actor: "Accountant", text: `Approved consolidated follow-up covering ${invoiceIds.length} documents`, detail: `Subject: ${subject}` },
+          opts?.auto
+            ? { at: nextTime(s.clock), actor: "System", text: `Follow-up auto-approved (demo shortcut) covering ${invoiceIds.length} documents`, detail: "In production the accountant approves every follow-up." }
+            : { at: nextTime(s.clock), actor: "Accountant", text: `Approved consolidated follow-up covering ${invoiceIds.length} documents`, detail: `Subject: ${subject}` },
           { at: nextTime(s.clock), actor: "System", text: "Sent via existing email system (simulated)" },
         ],
       };
@@ -142,4 +152,13 @@ export const useDemo = create<State>((set, get) => ({
   },
 
   reset: () => set(seed()),
-}));
+    }),
+    {
+      name: "gst-copilot-demo",
+      version: 1,
+      storage: createJSONStorage(() => sessionStorage),
+      skipHydration: true,
+      partialize: (s) => ({ status: s.status, decisions: s.decisions, email: s.email, simulated: s.simulated, audit: s.audit, clock: s.clock }),
+    },
+  ),
+);

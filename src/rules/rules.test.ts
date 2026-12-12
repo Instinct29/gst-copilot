@@ -85,6 +85,11 @@ describe("recommend", () => {
       expect(d).toContain("any IMS action taken now resets if the supplier changes the record");
     }
   });
+  it("card summaries are short (two lines) and keep the key timing fact", () => {
+    for (const i of invoices) expect(recommend(i).summary.length).toBeLessThanOrEqual(170);
+    expect(recommend(getInvoice(HERO_TYPO_A)!).summary).toContain("deemed accepted on 14 Dec 2026");
+    expect(recommend(getInvoice(HERO_TYPO_B)!).summary).toContain("visible to the supplier");
+  });
   it("credit note carries the ITC impact review status", () => {
     expect(getInvoice(CREDIT_NOTE)!.itcStatus).toBe("ITC impact review");
   });

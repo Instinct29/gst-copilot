@@ -69,6 +69,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const reset = useDemo((s) => s.reset);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Restore demo progress from sessionStorage after mount (see store.ts).
+  useEffect(() => {
+    useDemo.persist.rehydrate();
+  }, []);
   // Close the mobile menu whenever the route changes.
   useEffect(() => setMenuOpen(false), [path]);
   return (

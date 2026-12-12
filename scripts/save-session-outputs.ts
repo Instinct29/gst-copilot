@@ -2,6 +2,7 @@
  * Saves AI outputs that were generated in a Claude Code session (no API call, no cost).
  * The responses below were written by Claude (claude-opus-5-5) in that session, answering
  * the exact prompts from src/ai/prompts.ts, which are embedded verbatim from buildPrompts().
+ * p1.2: adds that Kaveri's Nov GSTR-1 is not filed, so the supplier can still correct the number and any IMS action resets.
  * p1.1: regenerated after review caught that "verify / keep under review" ignored IMS deemed acceptance.
  * Usage: npx tsx scripts/save-session-outputs.ts
  */
@@ -21,6 +22,7 @@ const outputs = {
     implications: [
       "Executing Reject would notify the supplier and may delay ₹18,000 of potential ITC.",
       "Verifying with the supplier does not hold the record: with no action, it will be deemed accepted at draft GSTR-2B generation on 14 Dec 2026. The action can still be changed before GSTR-3B (20 Dec 2026), followed by a GSTR-2B recompute.",
+      "The supplier's Nov-2026 GSTR-1 is not filed yet (Filing-status API), so the supplier can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record.",
       "ITC eligibility is reviewed separately by the accountant; a potential match does not establish it.",
     ],
     recommendation:
@@ -36,6 +38,7 @@ const outputs = {
     implications: [
       "Executing Reject would notify the supplier and may delay ₹9,000 of potential ITC.",
       "Marking Pending with a remark asking the supplier to confirm the invoice number avoids a premature Reject or Accept; Pending is allowed for this invoice and the remark is visible to the supplier. Taking no action is not neutral: the record would be deemed accepted at draft GSTR-2B generation on 14 Dec 2026.",
+      "The supplier's Nov-2026 GSTR-1 is not filed yet (Filing-status API), so the supplier can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record.",
       "ITC eligibility is reviewed separately by the accountant; a potential match does not establish it.",
     ],
     recommendation:
@@ -76,7 +79,7 @@ While reconciling our Nov-2026 purchase records, we found a few items we would l
 2. Invoice numbers to confirm
    - Our record INV-2026-0418 / your reported INV/26-27/418, dated 10 Nov 2026, taxable value ₹1,00,000
    - Our record INV-2026-0672 / your reported INV-2026-0627, dated 17 Nov 2026, taxable value ₹50,000
-   Please confirm the correct invoice number for each. If the reported number is incorrect, please amend it in your GSTR-1/IFF.
+   Please confirm the correct invoice number for each. If the reported number is incorrect, please correct it before filing your Nov-2026 GSTR-1 (amend it in GSTR-1/IFF only if already filed).
 
 3. Credit note
    - CRN/26-27/031 dated 24 Oct 2026, taxable value ₹20,000

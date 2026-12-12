@@ -1,5 +1,5 @@
 export type ExceptionStatus = "Open" | "Investigated" | "Awaiting supplier" | "Matched" | "Resolved";
-export type ItcStatus = "Eligibility review" | "Eligible" | "Claimed" | "Reversed" | "Not eligible";
+export type ItcStatus = "Eligibility review" | "ITC impact review" | "Eligible" | "Claimed" | "Reversed" | "Not eligible";
 export type DocType = "Invoice" | "Credit note";
 export type ExistingRec = "Accept" | "Reject" | "Pending" | "None (not in IMS)";
 
@@ -57,7 +57,7 @@ export interface FilingSignal {
   label: string;
   value: string;
   source: Source;
-  proves: "supplier filed" | "invoice reported by supplier" | "invoice matched recipient records";
+  proves: "filing status only" | "invoice reported by supplier" | "invoice matched recipient records";
 }
 
 export interface Supplier {

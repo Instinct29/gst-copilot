@@ -16,7 +16,7 @@ function templateDraft(supplierName: string) {
   const nums = k.filter((i) => i.issue === "invoice_number_mismatch").map((i) => `  - Our record ${i.pr.invoiceNo} / your filing ${i.supplierReported!.invoiceNo} (${fmtDate(i.pr.date)}, ${inr(i.pr.taxable)})`);
   return {
     subject: `${DEMO.period} GST records: items to confirm`,
-    body: `Dear ${supplierName} team,\n\nWhile reconciling ${DEMO.period}, we found a few items we need your help with:\n\n1. Invoices not yet visible in your GSTR-1/IFF:\n${late.join("\n")}\n\n2. Please confirm the correct invoice number:\n${nums.join("\n")}\nIf the reported number is incorrect, please amend it in your GSTR-1/IFF.\n\n3. Credit note CRN/26-27/031 (24 Oct 2026): please share a copy and the reason.\n\nA reply by 17 Dec 2026 would help us close these before the return due date.\n\nRegards,\nAccounts Team, ${DEMO.company.name}`,
+    body: `Dear ${supplierName} team,\n\nWhile reconciling ${DEMO.period}, we found a few items we need your help with:\n\n1. Invoices not yet visible in your GSTR-1/IFF:\n${late.join("\n")}\n\n2. Please confirm the correct invoice number:\n${nums.join("\n")}\nIf the reported number is incorrect, please correct it before filing your ${DEMO.period} GSTR-1 (amend it in GSTR-1/IFF only if already filed).\n\n3. Credit note CRN/26-27/031 (24 Oct 2026): please share a copy and the reason.\n\nA reply by 17 Dec 2026 would help us close these before the return due date.\n\nRegards,\nAccounts Team, ${DEMO.company.name}`,
   };
 }
 

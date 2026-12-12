@@ -10,8 +10,8 @@ const SOURCES = {
 const SOURCE_LIST: [string, string, string][] = [
   ["Masters India: IMS Invoice Actions", SOURCES.imsActions, "status-based recommendation table"],
   ["Masters India: IMS vs Purchase Register reconciliation", "https://docs.mastersindia.co/masters-india-gst-software/introduction/reconciliation/ims-vs-purchase-register-reconciliation", "Invoice Number Mismatch bucket"],
-  ["Masters India: Track Return API", "https://docs.mastersindia.co/gst-verification-api/track-return", "filing status proves the supplier filed, not that an invoice was reported"],
-  ["ClearTax: IMS FAQ", "https://cleartax.in/s/faqs-on-invoice-management-system-ims-gst", "the 14th, recompute, deemed acceptance"],
+  ["Masters India: Track Return API", "https://docs.mastersindia.co/gst-verification-api/track-return", "proves filing status only, not that an invoice was reported"],
+  ["ClearTax: IMS FAQ", "https://cleartax.in/s/faqs-on-invoice-management-system-ims-gst", "draft GSTR-2B on the 14th, recompute, deemed acceptance"],
   ["GSTN advisory (via Maharashtra GST)", "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1768890416_375%20Attention%20%20Important%20Advisory%20on%20IMS.pdf", "credit-note Pending from the Oct 2025 period"],
   ["Sovos: credit note Pending", "https://sovos.com/in/wiki/?p=1010", "a credit note held Pending once must then be Accepted or Rejected"],
   ["GST Council / PIB", "https://gstcouncil.gov.in/sites/default/files/2024-02/pib1865179.pdf", "Section 16(4) outer time limit"],

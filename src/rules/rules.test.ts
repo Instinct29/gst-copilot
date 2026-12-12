@@ -78,6 +78,16 @@ describe("recommend", () => {
     expect(r.headline).toContain("remark");
     expect(r.detail).toContain("visible to the supplier");
   });
+  it("Typo A and B: supplier can still correct before filing Nov GSTR-1; IMS action resets on change", () => {
+    for (const id of [HERO_TYPO_A, HERO_TYPO_B]) {
+      const d = recommend(getInvoice(id)!).detail;
+      expect(d).toContain("Nov-2026 GSTR-1 is not filed yet");
+      expect(d).toContain("any IMS action taken now resets if the supplier changes the record");
+    }
+  });
+  it("credit note carries the ITC impact review status", () => {
+    expect(getInvoice(CREDIT_NOTE)!.itcStatus).toBe("ITC impact review");
+  });
   it("Typo B: never suggests Pending when Pending is not allowed", () => {
     const b = { ...getInvoice(HERO_TYPO_B)!, isAmendment: true, pendingHistory: ["Oct-2026"] };
     expect(recommend(b).code).not.toBe("pending_with_remark");

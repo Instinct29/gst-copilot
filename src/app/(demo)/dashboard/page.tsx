@@ -1,36 +1,36 @@
 "use client";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-// Illustrative targets only: there is no real usage data. Shape of a pilot dashboard.
+// Illustrative pilot targets only: there is no real usage data. Shape of a pilot dashboard.
 const TREND = [
-  { p: "Jun", prevented: 0, precision: null, before14: 52 },
-  { p: "Jul", prevented: 0, precision: null, before14: 55 },
-  { p: "Aug", prevented: 6, precision: 81, before14: 63 },
-  { p: "Sep", prevented: 11, precision: 85, before14: 71 },
-  { p: "Oct", prevented: 14, precision: 88, before14: 78 },
-  { p: "Nov", prevented: 17, precision: 90, before14: 84 },
+  { p: "Month 1", prevented: 0, precision: null, beforeDraft2b: 52 },
+  { p: "Month 2", prevented: 0, precision: null, beforeDraft2b: 55 },
+  { p: "Month 3", prevented: 6, precision: 81, beforeDraft2b: 63 },
+  { p: "Month 4", prevented: 11, precision: 85, beforeDraft2b: 71 },
+  { p: "Month 5", prevented: 14, precision: 88, beforeDraft2b: 78 },
+  { p: "Month 6", prevented: 17, precision: 90, beforeDraft2b: 84 },
 ];
 
-const OKRS = [
+const OKRS: { o: string; krs: [string, string][] }[] = [
   {
     o: "North Star: prevent wrongful rejections and recover verified ITC",
     krs: [
-      ["Wrongful rejections prevented / month", "17", "target ≥ 15"],
-      ["Verified eligible ITC recovered (incremental)", "₹4.2L", "target ₹5L / quarter"],
+      ["Wrongful rejections prevented / month", "≥ 15"],
+      ["Verified eligible ITC recovered (incremental)", "₹5L / quarter"],
     ],
   },
   {
     o: "Guardrails: never trade safety for speed",
     krs: [
-      ["False acceptance rate (sampled audit)", "0.8%", "must stay < 1%"],
-      ["Human override rate", "12%", "monitor: rising = model drift"],
+      ["False acceptance rate (sampled audit)", "< 1%"],
+      ["Human override rate", "Monitor: rising = model drift"],
     ],
   },
   {
     o: "Efficiency: resolve faster, before deadlines",
     krs: [
-      ["Median time to resolution", "6.5 days", "from 14 days"],
-      ["IMS records actioned before the 14th", "84%", "target 90%"],
+      ["Median time to resolution", "≤ 7 days"],
+      ["IMS records actioned before draft GSTR-2B generation", "≥ 90%"],
     ],
   },
 ];
@@ -41,7 +41,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-bold">OKR dashboard</h1>
         <p className="text-sm text-slate-600">
-          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Illustrative: no real data</span> How a pilot would be measured.
+          <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Illustrative: no real data</span> How a pilot would be measured. Every number below is a target, not a result.
         </p>
       </div>
 
@@ -50,11 +50,12 @@ export default function Dashboard() {
           <div key={x.o} className="card">
             <div className="text-sm font-semibold">{x.o}</div>
             <div className="mt-3 space-y-3">
-              {x.krs.map(([k, v, t]) => (
-                <div key={k}>
+              {x.krs.map(([k, target]) => (
+                <div key={k} className="rounded-lg border border-slate-100 p-3">
                   <div className="text-xs text-slate-500">{k}</div>
-                  <div className="text-xl font-bold">{v}</div>
-                  <div className="text-xs text-slate-500">{t}</div>
+                  <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Pilot target (illustrative)</div>
+                  <div className="text-xl font-bold">{target}</div>
+                  <div className="text-xs text-slate-500">Baseline: measured in pilot</div>
                 </div>
               ))}
             </div>
@@ -64,7 +65,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
-          <div className="h-section mb-2">Wrongful rejections prevented</div>
+          <div className="h-section mb-2">Illustrative target trajectory: wrongful rejections prevented per month</div>
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={TREND}>
@@ -72,13 +73,13 @@ export default function Dashboard() {
                 <XAxis dataKey="p" fontSize={12} />
                 <YAxis fontSize={12} />
                 <Tooltip />
-                <Line type="monotone" dataKey="prevented" name="Prevented" stroke="#4f46e5" strokeWidth={2} />
+                <Line type="monotone" dataKey="prevented" name="Target: prevented / month" stroke="#4f46e5" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
         <div className="card">
-          <div className="h-section mb-2">Recommendation precision vs IMS actioned before the 14th (%)</div>
+          <div className="h-section mb-2">Illustrative target trajectory: recommendation precision and IMS records actioned before draft GSTR-2B generation (%)</div>
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={TREND}>
@@ -87,8 +88,8 @@ export default function Dashboard() {
                 <YAxis fontSize={12} domain={[0, 100]} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="precision" name="Precision (review + audit)" stroke="#0d9488" strokeWidth={2} />
-                <Line type="monotone" dataKey="before14" name="Actioned before 14th" stroke="#d97706" strokeWidth={2} />
+                <Line type="monotone" dataKey="precision" name="Target: precision (review + audit)" stroke="#0d9488" strokeWidth={2} />
+                <Line type="monotone" dataKey="beforeDraft2b" name="Target: actioned before draft GSTR-2B" stroke="#d97706" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

@@ -38,7 +38,7 @@ export default function InvestigatePage() {
     { text: `IMS action so far: ${inv.imsAction}`, source: "IMS" },
     { text: `Reconciliation status: ${inv.reconStatus} → existing recommendation: ${inv.existingRec}`, source: "Reconciliation" },
     ...(inv.po || inv.grn ? [{ text: `${[inv.po, inv.grn].filter(Boolean).join(" / ")} on file (where available)`, source: "PO/GRN" as Source }] : []),
-    { text: supplier.signals[0].label + ": " + supplier.signals[0].value + " (proves the supplier filed, nothing more)", source: "Filing-status API" },
+    { text: supplier.signals[0].label + ": " + supplier.signals[0].value + " (proves filing status only)", source: "Filing-status API" },
   ];
 
   const implications = aiOut?.implications ?? [
@@ -183,6 +183,13 @@ export default function InvestigatePage() {
           </div>
         </div>
       </div>
+
+      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-200 pt-3 font-mono text-[11px] text-slate-500">
+        <span>Rules: {DEMO.rulesVersion}</span>
+        <span>Prompts: {ai.generated ? ai.promptVersion : "not generated"}</span>
+        <span>Model: {ai.generated ? ai.model : "n/a"}</span>
+        <span>AI output: {ai.generated ? "cached (pre-generated for demo reliability)" : "not generated"}</span>
+      </footer>
     </div>
   );
 }

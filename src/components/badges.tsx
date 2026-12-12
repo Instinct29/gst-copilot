@@ -9,6 +9,7 @@ const EXC: Record<ExceptionStatus, string> = {
 };
 const ITC: Record<ItcStatus, string> = {
   "Eligibility review": "bg-violet-50 text-violet-700 ring-violet-200",
+  "ITC impact review": "bg-violet-50 text-violet-700 ring-violet-200",
   Eligible: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   Claimed: "bg-emerald-100 text-emerald-800 ring-emerald-300",
   Reversed: "bg-rose-50 text-rose-700 ring-rose-200",

@@ -14,13 +14,13 @@ export const suppliers: Supplier[] = [
         label: "GSTR-1 for Oct-2026",
         value: "Filed on 11 Nov 2026",
         source: "Filing-status API",
-        proves: "supplier filed",
+        proves: "filing status only",
       },
       {
         label: "GSTR-1 for Nov-2026",
         value: "Not filed as of 12 Dec 2026 (due 11 Dec)",
         source: "Filing-status API",
-        proves: "supplier filed",
+        proves: "filing status only",
       },
       {
         label: "Nov invoices visible in IMS",

@@ -117,7 +117,7 @@ export const invoices: Invoice[] = [
     reconStatus: "Not Present in Purchase",
     existingRec: "Pending",
     exceptionStatus: "Open",
-    itcStatus: "Eligibility review",
+    itcStatus: "ITC impact review",
   },
 ];
 

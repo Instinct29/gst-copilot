@@ -8,7 +8,7 @@ import { getSupplier, HERO_SUPPLIER_ID } from "@/data/suppliers";
 import { recommend } from "@/rules/recommend";
 import { pendingAllowed } from "@/rules/pendingAllowed";
 
-export const PROMPT_VERSION = "p1.1";
+export const PROMPT_VERSION = "p1.2";
 export const MODEL = "claude-sonnet-5-5";
 
 export const SYSTEM = `You are the explanation layer of a GST exception-resolution tool used by accountants in India.
@@ -17,6 +17,7 @@ Hard rules:
 - Never state that two invoices are "the same". Say "potential match" and state the uncertainty.
 - Never decide ITC eligibility. Never say "ITC lost" or "ITC eligible". For an invoice, describe money at stake as "may delay ₹X of potential ITC". For a credit note, use "potential ITC reduction if accepted", never "exposure".
 - IMS timing: a record with no action is NOT "open" or "on hold". It is deemed accepted at draft GSTR-2B generation (the date in imsRules). Never say a record "stays open" without an action. Call that date "draft GSTR-2B generation", not a checkpoint or deadline. Where imsRules says so, state that the action can still be changed before GSTR-3B with a GSTR-2B recompute.
+- Supplier filing: if supplierFiling says the supplier's GSTR-1 for the period is not filed, state that the supplier can still correct the record before filing, and that any IMS action taken now resets if the supplier changes the record. Do not ask for a GSTR-1/IFF amendment unless the return is already filed.
 - Pending: recommend it only when imsRules.pendingAllowed is true. When recommending Pending with a remark, state that the remark is visible to the supplier.
 - The accountant approves every action. Recommend; do not instruct as if final.
 - Plain, precise English. No marketing tone.
@@ -25,7 +26,7 @@ Return ONLY valid JSON matching the schema given. No markdown fences.`;
 const INVESTIGATION_SCHEMA = `{
   "whatHappened": "2-3 sentences",
   "uncertainty": ["1-3 short bullets, restating the provided uncertainty factors"],
-  "implications": ["3 short bullets: what executing the existing recommendation would mean, what the Copilot recommendation means including what happens with no action (imsRules), and a note that eligibility is reviewed separately"],
+  "implications": ["3-4 short bullets: what executing the existing recommendation would mean, what the Copilot recommendation means including what happens with no action (imsRules), a note that eligibility is reviewed separately, and, only if supplierFiling is present, the correction-before-filing and IMS-reset note"],
   "recommendation": "1 sentence, consistent with the rules recommendation"
 }`;
 
@@ -47,6 +48,16 @@ function investigationFacts(id: string) {
       ...(inv.pendingHistory?.length ? { pendingHistory: inv.pendingHistory } : {}),
       remarksVisibleToSupplier: true,
     },
+    ...(inv.issue === "invoice_number_mismatch"
+      ? {
+          supplierFiling: {
+            gstr1FiledForPeriod: false,
+            source: "Filing-status API (proves filing status only)",
+            supplierCanCorrectBeforeFiling: true,
+            imsActionResetsIfSupplierChangesRecord: true,
+          },
+        }
+      : {}),
     documentType: inv.docType,
     purchaseRegister: inv.pr,
     supplierReported: inv.supplierReported,
@@ -67,11 +78,12 @@ function followUpFacts() {
     supplier: { name: `${s.name} (example data)`, gstin: s.gstin },
     recipient: DEMO.company,
     period: DEMO.period,
+    supplierGstr1ForPeriodFiled: false,
     replyBy: fmtDate("2026-12-17"),
     notYetReported: k.filter((i) => i.issue === "reporting_timing").map((i) => ({ no: i.pr.invoiceNo, date: i.pr.date, taxable: i.pr.taxable })),
     numberConfirmations: k
       .filter((i) => i.issue === "invoice_number_mismatch")
-      .map((i) => ({ ourRecord: i.pr.invoiceNo, yourReported: i.supplierReported!.invoiceNo, date: i.pr.date, taxable: i.pr.taxable, ask: "Please confirm the correct invoice number. If the reported number is incorrect, please amend it in your GSTR-1/IFF." })),
+      .map((i) => ({ ourRecord: i.pr.invoiceNo, yourReported: i.supplierReported!.invoiceNo, date: i.pr.date, taxable: i.pr.taxable, ask: `Please confirm the correct invoice number. If the reported number is incorrect, please correct it before filing your ${DEMO.period} GSTR-1 (amend it in GSTR-1/IFF only if already filed).` })),
     creditNote: k.filter((i) => i.issue === "credit_note_review").map((i) => ({ no: i.supplierReported!.invoiceNo, date: i.supplierReported!.date, taxable: i.supplierReported!.taxable, ask: "Please share the credit note copy and the reason" })),
   };
 }

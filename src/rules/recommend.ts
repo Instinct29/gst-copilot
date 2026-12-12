@@ -25,7 +25,9 @@ export function recommend(inv: Invoice): CopilotRecommendation {
   const d3b = daysBetween(DEMO.today, DEMO.gstr3bDue);
   const d14 = daysBetween(DEMO.today, DEMO.imsCheckpoint);
   /** IMS: records with no action are deemed accepted at draft GSTR-2B generation; actions can change until GSTR-3B with a recompute. */
-  const noActionNote = `With no action it will be deemed accepted at draft GSTR-2B generation on ${fmtDate(DEMO.imsCheckpoint)}; the action can still be changed before GSTR-3B (${fmtDate(DEMO.gstr3bDue)}) with a GSTR-2B recompute.`;
+  /** Kaveri's Nov GSTR-1 is not filed yet, so the supplier can still correct the record. */
+  const notFiledNote = `The supplier's ${DEMO.period} GSTR-1 is not filed yet, so the supplier can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record.`;
+  const noActionNote =`With no action it will be deemed accepted at draft GSTR-2B generation on ${fmtDate(DEMO.imsCheckpoint)}; the action can still be changed before GSTR-3B (${fmtDate(DEMO.gstr3bDue)}) with a GSTR-2B recompute.`;
 
   if (inv.issue === "invoice_number_mismatch" && inv.supplierReported) {
     const m = matchScore(inv, inv.pr, inv.supplierReported);
@@ -34,7 +36,7 @@ export function recommend(inv: Invoice): CopilotRecommendation {
       return {
         code: "verify_dont_reject",
         headline: "Don't execute Reject. Verify with the supplier.",
-        detail: `Rules found the same serial in a different format, and GSTIN, date, value and tax all agree. The existing rule recommends Reject only because the number strings differ. ${noActionNote}`,
+        detail: `Rules found the same serial in a different format, and GSTIN, date, value and tax all agree. The existing rule recommends Reject only because the number strings differ. ${notFiledNote} ${noActionNote}`,
         differsFromExisting: true,
         match: m,
         uncertainty: [
@@ -48,7 +50,7 @@ export function recommend(inv: Invoice): CopilotRecommendation {
       return {
         code: "pending_with_remark",
         headline: "Mark Pending in IMS with a remark asking the supplier to confirm the invoice number.",
-        detail: `Two adjacent digits are transposed. All values agree, but a transposition can also be a genuinely different invoice. Pending is allowed for a normal invoice, and the remark is visible to the supplier. Leaving it with no action is not neutral: it would be deemed accepted at draft GSTR-2B generation on ${fmtDate(DEMO.imsCheckpoint)}.`,
+        detail: `Two adjacent digits are transposed. All values agree, but a transposition can also be a genuinely different invoice. Pending is allowed for a normal invoice, and the remark is visible to the supplier. ${notFiledNote} Leaving it with no action is not neutral: it would be deemed accepted at draft GSTR-2B generation on ${fmtDate(DEMO.imsCheckpoint)}.`,
         differsFromExisting: true,
         match: m,
         uncertainty: [

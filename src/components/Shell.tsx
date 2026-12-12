@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ListOrdered, Building2, MailCheck, History, BarChart3, Info, RotateCcw, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ListOrdered, Building2, MailCheck, History, BarChart3, Info, RotateCcw, Check, Menu, X } from "lucide-react";
 import { DEMO, fmtDate } from "@/data/calendar";
 import { HERO_SUPPLIER_ID } from "@/data/suppliers";
 import { useDemo } from "@/state/store";
@@ -67,6 +68,9 @@ function StepIndicator({ path }: { path: string }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const reset = useDemo((s) => s.reset);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Close the mobile menu whenever the route changes.
+  useEffect(() => setMenuOpen(false), [path]);
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-white p-4 md:flex">
@@ -106,9 +110,41 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 border-b border-line bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 sm:px-6">
-            <Link href="/" className="font-display text-sm font-semibold text-ink md:hidden">
-              GST Exception Resolution <span className="text-brand-600">Copilot</span>
-            </Link>
+            <div className="flex w-full items-center justify-between gap-3 md:hidden">
+              <Link href="/" className="font-display text-sm font-semibold text-ink">
+                GST Exception Resolution <span className="text-brand-600">Copilot</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-menu"
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                className="btn-secondary px-2.5 py-1.5"
+              >
+                {menuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+            {menuOpen && (
+              <nav id="mobile-menu" aria-label="Main" className="w-full border-t border-line pt-2 md:hidden">
+                {[...NAV, { href: "/", label: "About", icon: Info }].map(({ href, label, icon: Icon }) => {
+                  const active = href !== "/" && path.startsWith(href.split("/").slice(0, 2).join("/"));
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm ${active ? "bg-brand-50 font-semibold text-brand-700" : "text-ink/80 hover:bg-surface"}`}
+                    >
+                      <Icon size={16} className={active ? "text-brand-600" : "text-muted"} /> {label}
+                    </Link>
+                  );
+                })}
+                <button onClick={() => { reset(); setMenuOpen(false); }} className="btn-secondary mt-2 w-full justify-center">
+                  <RotateCcw size={14} /> Reset demo
+                </button>
+              </nav>
+            )}
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               <span className="font-semibold text-ink">{DEMO.company.name}</span>
               <span className="hidden sm:inline">GSTIN {DEMO.company.gstin}</span>

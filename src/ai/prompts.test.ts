@@ -4,9 +4,16 @@ import outputs from "./generated/outputs.json";
 
 const p = Object.fromEntries(buildPrompts().map((x) => [x.key, x.user]));
 
-describe("prompts p1.2", () => {
+describe("prompts p1.3", () => {
   it("version is bumped", () => {
-    expect(PROMPT_VERSION).toBe("p1.2");
+    expect(PROMPT_VERSION).toBe("p1.3");
+  });
+  it("p1.3: supplier-saved wording, Pending keeps ITC out of 2B, Accept isn't final eligibility", () => {
+    expect(SYSTEM).toContain("supplier-saved (visible in IMS, GSTR-1 not yet filed)");
+    expect(SYSTEM).toContain("Pending keeps the ITC out of this month's GSTR-2B");
+    expect(SYSTEM).toContain("accepting in IMS is not final ITC eligibility");
+    for (const k of ["typoA", "typoB"]) expect(p[k]).toContain('"supplierRecordSource": "Supplier-saved (visible in IMS, GSTR-1 not yet filed)"');
+    expect(p.creditNote).toContain('"supplierRecordSource": "GSTR-1/IFF (supplier-reported)"');
   });
   it("system prompt carries the IMS deemed-acceptance rule and wording rules", () => {
     expect(SYSTEM).toContain("deemed accepted at draft GSTR-2B generation");
@@ -51,6 +58,15 @@ describe("saved outputs match the current prompts", () => {
   it("contain none of the banned phrases", () => {
     const t = JSON.stringify(o.outputs).toLowerCase();
     for (const w of ["same invoice", "are the same", "itc lost", "itc eligible", "stays open", "checkpoint", "itc exposure"]) expect(t).not.toContain(w);
+  });
+  it("typo outputs: Pending is the action, keeps ITC out of 2B, and use supplier-saved wording", () => {
+    const out = o.outputs as Record<string, { implications: string[]; recommendation: string; whatHappened: string }>;
+    for (const k of ["typoA", "typoB"]) {
+      expect(out[k].recommendation).toContain("Pending");
+      expect(out[k].implications.join(" ")).toContain("keeps the ITC out of this month's GSTR-2B");
+      expect(out[k].whatHappened).toContain("supplier-saved");
+      expect(out[k].whatHappened).not.toContain("supplier reported");
+    }
   });
   it("typo outputs mention correction before filing and the IMS reset", () => {
     const out = o.outputs as Record<string, { implications: string[] }>;

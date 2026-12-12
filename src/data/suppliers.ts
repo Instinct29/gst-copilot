@@ -1,4 +1,4 @@
-import type { Supplier, SupplierSummary } from "./types";
+import type { Source, Supplier, SupplierSummary } from "./types";
 
 // All names and GSTINs are fictional.
 export const HERO_SUPPLIER_ID = "kaveri";
@@ -9,6 +9,7 @@ export const suppliers: Supplier[] = [
     name: "Kaveri Packaging Pvt Ltd",
     gstin: "09AAKCK4821M1Z3",
     email: "accounts@kaveri-packaging.example",
+    gstr1FiledPeriods: ["Oct-2026"],
     signals: [
       {
         label: "GSTR-1 for Oct-2026",
@@ -26,7 +27,7 @@ export const suppliers: Supplier[] = [
         label: "Nov invoices visible in IMS",
         value: "4 of 12 exception documents",
         source: "IMS",
-        proves: "invoice reported by supplier",
+        proves: "invoice saved by supplier (GSTR-1 not yet filed)",
       },
     ],
   },
@@ -42,4 +43,21 @@ export const otherSupplierSummaries: SupplierSummary[] = [
 
 export function getSupplier(id: string) {
   return suppliers.find((s) => s.id === id);
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-11-17" -> "Nov-2026" */
+export function periodOf(isoDate: string) {
+  const [y, m] = isoDate.split("-");
+  return `${MONTHS[Number(m) - 1]}-${y}`;
+}
+
+/** Whether the supplier has filed GSTR-1 for the period this document falls in. */
+export function supplierFiled(supplierId: string, isoDate: string) {
+  return getSupplier(supplierId)?.gstr1FiledPeriods.includes(periodOf(isoDate)) ?? false;
+}
+
+/** Provenance tag for the supplier's copy of a document: "saved" until their GSTR-1 for that period is filed. */
+export function supplierRecordSource(supplierId: string, isoDate: string): Source {
+  return supplierFiled(supplierId, isoDate) ? "GSTR-1/IFF (supplier-reported)" : "Supplier-saved (visible in IMS, GSTR-1 not yet filed)";
 }

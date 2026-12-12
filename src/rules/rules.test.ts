@@ -1,3 +1,4 @@
+import { supplierRecordSource } from "@/data/suppliers";
 import { describe, expect, it } from "vitest";
 import { compareInvoiceNumbers, matchScore } from "./matchScore";
 import { pendingAllowed } from "./pendingAllowed";
@@ -86,9 +87,41 @@ describe("recommend", () => {
     }
   });
   it("card summaries are short (two lines) and keep the key timing fact", () => {
-    for (const i of invoices) expect(recommend(i).summary.length).toBeLessThanOrEqual(170);
-    expect(recommend(getInvoice(HERO_TYPO_A)!).summary).toContain("deemed accepted on 14 Dec 2026");
+    for (const i of invoices) expect(recommend(i).summary.length).toBeLessThanOrEqual(130);
+    expect(recommend(getInvoice(HERO_TYPO_A)!).summary).toContain("accepted before GSTR-3B");
     expect(recommend(getInvoice(HERO_TYPO_B)!).summary).toContain("visible to the supplier");
+  });
+  it("Typo A: primary action is Pending with a remark to correct before filing; verify stays as context", () => {
+    const r = recommend(getInvoice(HERO_TYPO_A)!);
+    expect(r.headline).toContain("Mark Pending in IMS with a remark asking the supplier to correct the invoice number before filing their Nov-2026 GSTR-1");
+    expect(r.detail).toContain("verify with the supplier");
+  });
+  it("Typo B: remark asks which number is correct", () => {
+    expect(recommend(getInvoice(HERO_TYPO_B)!).headline).toContain("which invoice number is correct");
+  });
+  it("Typo A and B: Pending keeps ITC out of this 2B; a correction resets the action and can be accepted before GSTR-3B", () => {
+    for (const id of [HERO_TYPO_A, HERO_TYPO_B]) {
+      const d = recommend(getInvoice(id)!).detail;
+      expect(d).toContain("Pending keeps the ITC out of this month's GSTR-2B");
+      expect(d).toContain("the IMS action resets and the corrected record can be accepted before GSTR-3B (20 Dec 2026)");
+    }
+  });
+  it("INV-2026-0436: Accept is the available primary action, Reject the alternative, not final eligibility", () => {
+    const r = recommend(invoices.find((i) => i.pr.invoiceNo === "INV-2026-0436")!);
+    const t = r.headline + r.detail + r.summary;
+    expect(t).not.toMatch(/can.t be executed|cannot be executed/);
+    expect(r.detail).toContain("Accept is the available primary action");
+    expect(r.detail).toContain("Reject is the alternative");
+    expect(r.detail).toContain("Accepting in IMS is not final ITC eligibility");
+  });
+  it("supplier copy is tagged supplier-saved while GSTR-1 for that period is not filed", () => {
+    expect(supplierRecordSource("kaveri", "2026-11-10")).toBe("Supplier-saved (visible in IMS, GSTR-1 not yet filed)");
+    expect(supplierRecordSource("kaveri", "2026-10-24")).toBe("GSTR-1/IFF (supplier-reported)");
+  });
+  it("similarity percentage is labelled as a rules-based score, not a probability", () => {
+    const a = getInvoice(HERO_TYPO_A)!;
+    const num = matchScore(a, a.pr, a.supplierReported!).checks.find((c) => c.field === "Invoice number")!;
+    expect(num.detail).toContain("rules-based score, not a probability");
   });
   it("credit note carries the ITC impact review status", () => {
     expect(getInvoice(CREDIT_NOTE)!.itcStatus).toBe("ITC impact review");

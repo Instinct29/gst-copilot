@@ -4,11 +4,11 @@
  */
 import { DEMO, fmtDate, inr } from "@/data/calendar";
 import { CREDIT_NOTE, HERO_TYPO_A, HERO_TYPO_B, getInvoice, invoices, tax } from "@/data/invoices";
-import { getSupplier, HERO_SUPPLIER_ID } from "@/data/suppliers";
+import { getSupplier, HERO_SUPPLIER_ID, supplierRecordSource } from "@/data/suppliers";
 import { recommend } from "@/rules/recommend";
 import { pendingAllowed } from "@/rules/pendingAllowed";
 
-export const PROMPT_VERSION = "p1.2";
+export const PROMPT_VERSION = "p1.3";
 export const MODEL = "claude-sonnet-5-5";
 
 export const SYSTEM = `You are the explanation layer of a GST exception-resolution tool used by accountants in India.
@@ -18,7 +18,9 @@ Hard rules:
 - Never decide ITC eligibility. Never say "ITC lost" or "ITC eligible". For an invoice, describe money at stake as "may delay ₹X of potential ITC". For a credit note, use "potential ITC reduction if accepted", never "exposure".
 - IMS timing: a record with no action is NOT "open" or "on hold". It is deemed accepted at draft GSTR-2B generation (the date in imsRules). Never say a record "stays open" without an action. Call that date "draft GSTR-2B generation", not a checkpoint or deadline. Where imsRules says so, state that the action can still be changed before GSTR-3B with a GSTR-2B recompute.
 - Supplier filing: if supplierFiling says the supplier's GSTR-1 for the period is not filed, state that the supplier can still correct the record before filing, and that any IMS action taken now resets if the supplier changes the record. Do not ask for a GSTR-1/IFF amendment unless the return is already filed.
-- Pending: recommend it only when imsRules.pendingAllowed is true. When recommending Pending with a remark, state that the remark is visible to the supplier.
+- Supplier record wording: follow supplierRecordSource. If it says supplier-saved, call it "supplier-saved (visible in IMS, GSTR-1 not yet filed)", never "reported" or "filed".
+- Pending: recommend it only when imsRules.pendingAllowed is true. When recommending Pending with a remark, state that the remark is visible to the supplier and that Pending keeps the ITC out of this month's GSTR-2B. If supplierFiling says not filed, also state that if the supplier corrects the record before filing, the IMS action resets and the corrected record can be accepted before GSTR-3B. Treat "verify with the supplier" as context, not as the IMS action.
+- Accept: accepting in IMS is not final ITC eligibility.
 - The accountant approves every action. Recommend; do not instruct as if final.
 - Plain, precise English. No marketing tone.
 Return ONLY valid JSON matching the schema given. No markdown fences.`;
@@ -60,7 +62,8 @@ function investigationFacts(id: string) {
       : {}),
     documentType: inv.docType,
     purchaseRegister: inv.pr,
-    supplierReported: inv.supplierReported,
+    supplierRecord: inv.supplierReported,
+    ...(inv.supplierReported ? { supplierRecordSource: supplierRecordSource(inv.supplierId, inv.supplierReported.date) } : {}),
     reconciliationStatus: inv.reconStatus,
     existingRecommendation: inv.existingRec,
     ...(inv.docType === "Credit note" ? { potentialItcReductionIfAccepted: amount } : { potentialItcAtStake: amount }),
@@ -83,7 +86,7 @@ function followUpFacts() {
     notYetReported: k.filter((i) => i.issue === "reporting_timing").map((i) => ({ no: i.pr.invoiceNo, date: i.pr.date, taxable: i.pr.taxable })),
     numberConfirmations: k
       .filter((i) => i.issue === "invoice_number_mismatch")
-      .map((i) => ({ ourRecord: i.pr.invoiceNo, yourReported: i.supplierReported!.invoiceNo, date: i.pr.date, taxable: i.pr.taxable, ask: `Please confirm the correct invoice number. If the reported number is incorrect, please correct it before filing your ${DEMO.period} GSTR-1 (amend it in GSTR-1/IFF only if already filed).` })),
+      .map((i) => ({ ourRecord: i.pr.invoiceNo, yourSavedRecord: i.supplierReported!.invoiceNo, yourRecordStatus: "saved by you, visible in IMS; GSTR-1 not yet filed", date: i.pr.date, taxable: i.pr.taxable, ask: `Please confirm the correct invoice number. If the saved number is incorrect, please correct it before filing your ${DEMO.period} GSTR-1 (amend it in GSTR-1/IFF only if already filed).` })),
     creditNote: k.filter((i) => i.issue === "credit_note_review").map((i) => ({ no: i.supplierReported!.invoiceNo, date: i.supplierReported!.date, taxable: i.supplierReported!.taxable, ask: "Please share the credit note copy and the reason" })),
   };
 }

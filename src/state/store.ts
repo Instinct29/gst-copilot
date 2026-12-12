@@ -155,8 +155,10 @@ export const useDemo = create<State>()(
     }),
     {
       name: "gst-copilot-demo",
-      version: 1,
+      version: 2, // v2: Typo A primary action changed to Pending; older saved decisions are discarded
       storage: createJSONStorage(() => sessionStorage),
+      // Saved state from an older version starts the demo fresh.
+      migrate: () => seed() as unknown as State,
       skipHydration: true,
       partialize: (s) => ({ status: s.status, decisions: s.decisions, email: s.email, simulated: s.simulated, audit: s.audit, clock: s.clock }),
     },

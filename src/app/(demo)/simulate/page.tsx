@@ -61,6 +61,8 @@ export default function SimulatePage() {
         </div>
       )}
 
+      <p className="text-xs text-muted">Demo only: no real email is sent and no GST portal action is performed.</p>
+
       <div className="flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
         <Info size={16} className="mt-0.5 shrink-0" />
         Matching is not eligibility. Resolved exceptions move to <b>ITC: Eligibility review</b>, never straight to Eligible. Eligibility is an accountant decision.

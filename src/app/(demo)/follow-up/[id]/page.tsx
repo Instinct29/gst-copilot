@@ -13,7 +13,7 @@ import { AiLabel, ExceptionBadge } from "@/components/badges";
 function templateDraft(supplierName: string) {
   const k = invoices.filter((i) => i.supplierId === "kaveri");
   const late = k.filter((i) => i.issue === "reporting_timing").map((i) => `  - ${i.pr.invoiceNo} dated ${fmtDate(i.pr.date)}, taxable ${inr(i.pr.taxable)}`);
-  const nums = k.filter((i) => i.issue === "invoice_number_mismatch").map((i) => `  - Our record ${i.pr.invoiceNo} / your filing ${i.supplierReported!.invoiceNo} (${fmtDate(i.pr.date)}, ${inr(i.pr.taxable)})`);
+  const nums = k.filter((i) => i.issue === "invoice_number_mismatch").map((i) => `  - Our record ${i.pr.invoiceNo} / your saved record ${i.supplierReported!.invoiceNo} (${fmtDate(i.pr.date)}, ${inr(i.pr.taxable)})`);
   return {
     subject: `${DEMO.period} GST records: items to confirm`,
     body: `Dear ${supplierName} team,\n\nWhile reconciling ${DEMO.period}, we found a few items we need your help with:\n\n1. Invoices not yet visible in your GSTR-1/IFF:\n${late.join("\n")}\n\n2. Please confirm the correct invoice number:\n${nums.join("\n")}\nIf the reported number is incorrect, please correct it before filing your ${DEMO.period} GSTR-1 (amend it in GSTR-1/IFF only if already filed).\n\n3. Credit note CRN/26-27/031 (24 Oct 2026): please share a copy and the reason.\n\nA reply by 17 Dec 2026 would help us close these before the return due date.\n\nRegards,\nAccounts Team, ${DEMO.company.name}`,
@@ -64,7 +64,8 @@ export default function FollowUpPage() {
               <pre className="whitespace-pre-wrap rounded-lg bg-surface p-4 font-sans text-sm">{body}</pre>
             )}
           </div>
-          <div className="mt-4 flex items-center gap-3">
+          <p className="mt-4 text-xs text-muted">Demo only: no real email is sent and no GST portal action is performed.</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
             {email.approved ? (
               <>
                 <span className="flex items-center gap-1 text-sm font-medium text-emerald-700"><CheckCircle2 size={16} /> Approved and sent (simulated)</span>
@@ -72,7 +73,7 @@ export default function FollowUpPage() {
               </>
             ) : (
               <button onClick={() => approveEmail(subject, body, included)} disabled={!included.length} className="btn-primary">
-                <Send size={14} /> Approve &amp; send
+                <Send size={14} /> Approve &amp; simulate sending
               </button>
             )}
           </div>

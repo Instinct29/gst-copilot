@@ -14,6 +14,7 @@ export type Source =
   | "IMS"
   | "GSTR-2B"
   | "GSTR-1/IFF (supplier-reported)"
+  | "Supplier-saved (visible in IMS, GSTR-1 not yet filed)"
   | "Filing-status API"
   | "PO/GRN"
   | "Reconciliation";
@@ -57,7 +58,7 @@ export interface FilingSignal {
   label: string;
   value: string;
   source: Source;
-  proves: "filing status only" | "invoice reported by supplier" | "invoice matched recipient records";
+  proves: "filing status only" | "invoice reported by supplier" | "invoice saved by supplier (GSTR-1 not yet filed)" | "invoice matched recipient records";
 }
 
 export interface Supplier {
@@ -66,6 +67,8 @@ export interface Supplier {
   gstin: string;
   email: string;
   signals: FilingSignal[];
+  /** Tax periods for which the supplier's GSTR-1 is filed (demo data, from the Filing-status API). */
+  gstr1FiledPeriods: string[];
 }
 
 /** Aggregates for suppliers outside the deep-dive (queue only). */

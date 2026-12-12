@@ -159,6 +159,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 Today <b className="text-ink">{fmtDate(DEMO.today)}</b>
               </span>
               <span className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px]">{DEMO.rulesVersion}</span>
+              <span className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[11px]">Demo assumption: monthly GST filer</span>
             </div>
             <span
               className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-accent-100 bg-accent-50 px-2.5 py-0.5 text-[11px] font-medium text-accent-700"

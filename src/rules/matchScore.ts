@@ -90,7 +90,7 @@ export function matchScore(inv: Pick<Invoice, "po" | "grn" | "irn">, pr: DocReco
     {
       field: "Invoice number",
       pass: num.relation !== "different",
-      detail: `${pr.invoiceNo} vs ${sup.invoiceNo}: ${RELATION_TEXT[num.relation]} (${Math.round(num.similarity * 100)}%)`,
+      detail: `${pr.invoiceNo} vs ${sup.invoiceNo}: ${RELATION_TEXT[num.relation]} (${Math.round(num.similarity * 100)}%: rules-based score, not a probability)`,
     },
     {
       field: "PO / GRN",

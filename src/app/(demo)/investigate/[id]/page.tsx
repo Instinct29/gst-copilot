@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Check, X, Minus, ShieldAlert, Scale, HelpCircle, Sparkles } from "lucide-react";
 import { getInvoice, tax, HERO_TYPO_A, HERO_TYPO_B, CREDIT_NOTE } from "@/data/invoices";
-import { getSupplier } from "@/data/suppliers";
+import { getSupplier, supplierRecordSource } from "@/data/suppliers";
 import { DEMO, fmtDate, inr } from "@/data/calendar";
 import type { DocRecord, Source } from "@/data/types";
 import { recommend } from "@/rules/recommend";
@@ -34,14 +34,18 @@ export default function InvestigatePage() {
 
   const evidence: { text: string; source: Source }[] = [
     { text: inv.issue === "credit_note_review" ? "No matching credit note booked in the purchase register" : docLine(inv.pr), source: "Purchase register" },
-    ...(inv.supplierReported ? [{ text: docLine(inv.supplierReported), source: "GSTR-1/IFF (supplier-reported)" as Source }] : []),
+    ...(inv.supplierReported ? [{ text: docLine(inv.supplierReported), source: supplierRecordSource(inv.supplierId, inv.supplierReported.date) }] : []),
     { text: `IMS action so far: ${inv.imsAction}`, source: "IMS" },
     { text: `Reconciliation status: ${inv.reconStatus} → existing recommendation: ${inv.existingRec}`, source: "Reconciliation" },
     ...(inv.po || inv.grn ? [{ text: `${[inv.po, inv.grn].filter(Boolean).join(" / ")} on file (where available)`, source: "PO/GRN" as Source }] : []),
     { text: supplier.signals[0].label + ": " + supplier.signals[0].value + " (proves filing status only)", source: "Filing-status API" },
   ];
 
-  const implications = aiOut?.implications ?? [
+  const implications = aiOut?.implications ?? (r.code === "act_before_checkpoint" ? [
+    "Accept is the available primary action, consistent with the existing recommendation; Reject is the alternative.",
+    r.headline,
+    "Accepting in IMS is not final ITC eligibility; eligibility is reviewed separately by the accountant.",
+  ] : [
     inv.existingRec === "Reject"
       ? `Executing Reject notifies the supplier and may delay ${inr(exposure)} of potential ITC.`
       : inv.docType === "Credit note"
@@ -49,13 +53,13 @@ export default function InvestigatePage() {
       : `The existing recommendation (${inv.existingRec}) cannot be executed for this document.`,
     r.headline,
     "ITC eligibility is reviewed separately. Matching records does not make the ITC eligible.",
-  ];
+  ]);
 
   type Act = { action: DecisionAction; label: string; kind: "primary" | "secondary" | "danger"; recommended?: boolean };
   const acts: Act[] =
     r.code === "verify_dont_reject"
       ? [
-          { action: "verify", label: "Verify with supplier", kind: "primary", recommended: true },
+          { action: "pending_remark", label: "Mark Pending with remark to supplier", kind: "primary", recommended: true },
           { action: "execute_reject", label: "Execute Reject anyway", kind: "danger" },
           { action: "different_invoice", label: "Mark as different invoice", kind: "secondary" },
         ]
@@ -67,7 +71,7 @@ export default function InvestigatePage() {
           ]
         : [
             { action: "accept", label: "Accept", kind: r.code === "act_before_checkpoint" ? "primary" : "secondary", recommended: r.code === "act_before_checkpoint" },
-            { action: "reject", label: "Reject", kind: "secondary" },
+            { action: "reject", label: r.code === "act_before_checkpoint" ? "Reject (alternative)" : "Reject", kind: "secondary" },
           ];
 
   const confirm = (a: Act) => {
@@ -128,7 +132,7 @@ export default function InvestigatePage() {
           {r.match && (
             <div className="card">
               <div className="flex items-center justify-between">
-                <div className="h-section">Rules-computed similarity</div>
+                <div className="h-section">Rules-computed similarity <span className="font-normal normal-case tracking-normal text-muted">· rules-based score, not a probability</span></div>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.match.band === "high" ? "bg-emerald-100 text-emerald-800" : r.match.band === "medium" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800"}`}>{r.match.label}</span>
               </div>
               <table className="mt-2 w-full text-sm">

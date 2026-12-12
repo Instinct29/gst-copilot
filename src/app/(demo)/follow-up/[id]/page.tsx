@@ -38,9 +38,9 @@ export default function FollowUpPage() {
   return (
     <div className="space-y-5">
       <div>
-        <Link href={`/supplier/${supplier.id}`} className="text-xs text-indigo-600">← {supplier.name}</Link>
+        <Link href={`/supplier/${supplier.id}`} className="text-xs text-brand-600">← {supplier.name}</Link>
         <h1 className="text-2xl font-bold">Consolidated supplier follow-up</h1>
-        <p className="text-sm text-slate-600">One email for all of {supplier.name}&apos;s open items, sent through the existing email system after approval.</p>
+        <p className="text-sm text-muted">One email for all of {supplier.name}&apos;s open items, sent through the existing email system after approval.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
@@ -61,7 +61,7 @@ export default function FollowUpPage() {
             {editing ? (
               <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={18} className="w-full rounded-lg border border-slate-300 p-2 font-mono text-xs" />
             ) : (
-              <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 font-sans text-sm">{body}</pre>
+              <pre className="whitespace-pre-wrap rounded-lg bg-surface p-4 font-sans text-sm">{body}</pre>
             )}
           </div>
           <div className="mt-4 flex items-center gap-3">

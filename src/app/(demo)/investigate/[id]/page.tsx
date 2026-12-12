@@ -26,7 +26,7 @@ export default function InvestigatePage() {
   const [note, setNote] = useState("");
   const [pending, setPending] = useState<DecisionAction | null>(null);
 
-  if (!inv || !st) return <div className="card">Document not found. <Link href="/queue" className="text-indigo-600">Back</Link></div>;
+  if (!inv || !st) return <div className="card">Document not found. <Link href="/queue" className="text-brand-600">Back</Link></div>;
   const supplier = getSupplier(inv.supplierId)!;
   const r = recommend(inv);
   const aiOut: InvestigationAI | undefined = ai.generated && AI_KEY[inv.id] ? ai.outputs[AI_KEY[inv.id]] : undefined;
@@ -82,25 +82,26 @@ export default function InvestigatePage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href={`/supplier/${supplier.id}`} className="text-xs text-indigo-600">← {supplier.name}</Link>
-          <h1 className="text-2xl font-bold">Investigation · <span className="font-mono text-xl">{(inv.supplierReported ?? inv.pr).invoiceNo}</span></h1>
-          <p className="text-sm text-slate-600">{inv.docType} · {fmtDate(inv.pr.date)} · {inv.docType === "Credit note" ? "potential ITC reduction if accepted" : "potential ITC at stake"} {inr(exposure)}</p>
+        <div className="min-w-0">
+          <Link href={`/supplier/${supplier.id}`} className="rounded text-xs font-medium text-brand-700 hover:underline">← {supplier.name}</Link>
+          <h1 className="mt-1 break-words">Investigation · <span className="font-mono text-xl">{(inv.supplierReported ?? inv.pr).invoiceNo}</span></h1>
+          <p className="text-sm text-muted">{inv.docType} · {fmtDate(inv.pr.date)} · {inv.docType === "Credit note" ? "potential ITC reduction if accepted" : "potential ITC at stake"} {inr(exposure)}</p>
         </div>
-        <div className="flex gap-2"><ExceptionBadge s={st.exception} /><ItcBadge s={st.itc} /></div>
+        <div className="flex flex-wrap gap-2"><ExceptionBadge s={st.exception} /><ItcBadge s={st.itc} /></div>
       </div>
 
-      {/* Existing vs Copilot */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="card border-slate-300 bg-slate-50">
+      {/* Existing vs Copilot: the hero comparison */}
+      <div className="grid items-stretch gap-4 md:grid-cols-5">
+        <div className="card flex flex-col bg-surface md:col-span-2">
           <div className="h-section">Existing recommendation (status-based)</div>
-          <div className="mt-2 flex items-center gap-2 text-lg font-semibold"><RecChip rec={inv.existingRec} /></div>
-          <p className="mt-2 text-sm text-slate-600">Rule: <i>{inv.reconStatus}</i> → {inv.existingRec}</p>
+          <div className="mt-3 flex items-center gap-2 text-lg font-semibold"><RecChip rec={inv.existingRec} /></div>
+          <p className="mt-3 text-sm text-muted">Rule: <i>{inv.reconStatus}</i> → {inv.existingRec}</p>
         </div>
-        <div className="card border-indigo-300 bg-indigo-50/50">
-          <div className="h-section text-indigo-700">Copilot assessment (evidence-based)</div>
-          <div className="mt-2 text-lg font-semibold text-indigo-900">{r.headline}</div>
-          <p className="mt-2 text-sm text-slate-700">{r.detail}</p>
+        <div className="relative overflow-hidden rounded-xl border-2 border-brand-500 bg-gradient-to-br from-brand-50 via-white to-white p-5 shadow-[0_8px_24px_-12px_rgba(12,117,255,0.45)] md:col-span-3">
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-brand-500" aria-hidden />
+          <div className="h-section text-brand-700">Copilot assessment (evidence-based)</div>
+          <div className="mt-2 font-display text-xl font-semibold leading-snug text-brand-900">{r.headline}</div>
+          <p className="mt-3 text-sm leading-relaxed text-ink/80">{r.detail}</p>
         </div>
       </div>
 
@@ -133,10 +134,10 @@ export default function InvestigatePage() {
               <table className="mt-2 w-full text-sm">
                 <tbody>
                   {r.match.checks.map((c) => (
-                    <tr key={c.field} className="border-t border-slate-100">
+                    <tr key={c.field} className="border-t border-line/70">
                       <td className="py-1.5 pr-2">{c.pass ? <Check size={15} className="text-emerald-600" /> : c.supporting ? <Minus size={15} className="text-slate-400" /> : <X size={15} className="text-rose-600" />}</td>
                       <td className="py-1.5 pr-3 font-medium">{c.field}{c.supporting && <span className="ml-1 text-xs font-normal text-slate-400">(supporting)</span>}</td>
-                      <td className="py-1.5 font-mono text-xs text-slate-600">{c.detail}</td>
+                      <td className="py-1.5 font-mono text-xs text-muted">{c.detail}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -156,7 +157,7 @@ export default function InvestigatePage() {
             <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{implications.map((u) => <li key={u}>{u}</li>)}</ul>
           </div>
 
-          <div className="card border-indigo-200">
+          <div className="card border-brand-200">
             <div className="h-section flex items-center gap-1"><ShieldAlert size={14} /> Accountant decision</div>
             {decision ? (
               <p className="mt-2 text-sm">Recorded: <b>{acts.find((a) => a.action === decision.action)?.label}</b>{decision.note && <> · &ldquo;{decision.note}&rdquo;</>}. Logged in the audit trail.</p>
@@ -184,7 +185,7 @@ export default function InvestigatePage() {
         </div>
       </div>
 
-      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-200 pt-3 font-mono text-[11px] text-slate-500">
+      <footer className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 font-mono text-[11px] text-slate-500">
         <span>Rules: {DEMO.rulesVersion}</span>
         <span>Prompts: {ai.generated ? ai.promptVersion : "not generated"}</span>
         <span>Model: {ai.generated ? ai.model : "n/a"}</span>

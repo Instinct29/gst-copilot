@@ -39,7 +39,7 @@ export default function QueuePage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Action queue</h1>
-        <p className="text-sm text-slate-600">Ranked by deadlines, potential ITC exposure and actionability. Every rank shows its reasons.</p>
+        <p className="text-sm text-muted">Ranked by deadlines, potential ITC exposure and actionability. Every rank shows its reasons.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -55,9 +55,9 @@ export default function QueuePage() {
         ))}
       </div>
 
-      <div className="card overflow-hidden p-0">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-xs text-slate-500">
+      <div className="card overflow-x-auto p-0">
+        <table className="w-full min-w-[640px] text-sm">
+          <thead className="bg-surface text-left text-xs text-slate-500">
             <tr>
               <th className="px-4 py-2">#</th>
               <th className="px-4 py-2">Supplier</th>
@@ -73,20 +73,20 @@ export default function QueuePage() {
               const isOpen = open === s.supplierId;
               const isHero = s.supplierId === HERO_SUPPLIER_ID;
               return (
-                <tr key={s.supplierId} className="border-t border-slate-100 align-top">
+                <tr key={s.supplierId} className="border-t border-line/70 align-top">
                   <td className="px-4 py-3 font-semibold text-slate-500">{ranked.indexOf(r) + 1}</td>
                   <td className="px-4 py-3">
                     <button onClick={() => setOpen(isOpen ? null : s.supplierId)} className="flex items-center gap-1 text-left font-medium">
                       {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {s.name}
                     </button>
                     <div className="ml-5 text-xs text-slate-500">{s.gstin}</div>
-                    <div className={`ml-5 mt-1 text-xs ${isHero ? "font-medium text-rose-700" : "text-slate-600"}`}>
+                    <div className={`ml-5 mt-1 text-xs ${isHero ? "font-medium text-rose-700" : "text-muted"}`}>
                       {isHero && <AlertTriangle size={12} className="mr-1 inline" />}
                       {s.headline}
                     </div>
                     {isOpen && (
-                      <div className="ml-5 mt-3 rounded-lg border border-indigo-100 bg-indigo-50/50 p-3">
-                        <div className="h-section mb-1 text-indigo-700">Why ranked here (rules-computed)</div>
+                      <div className="ml-5 mt-3 rounded-lg border border-brand-100 bg-brand-50/50 p-3">
+                        <div className="h-section mb-1 text-brand-700">Why ranked here (rules-computed)</div>
                         <ul className="space-y-1">
                           {r.reasons.map((x) => (
                             <li key={x.label} className="flex justify-between gap-4 text-xs">

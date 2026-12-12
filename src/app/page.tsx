@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, FileText, Presentation, Code2, ScrollText } from "lucide-react";
 import { LINKS } from "@/data/links";
+import { SiteFooter, AFFILIATION } from "@/components/SiteFooter";
 
 // Links from SOURCES.md.
 const SOURCES = {
@@ -27,13 +28,13 @@ const TABLE = [
 function LinkCard({ href, label, icon: Icon }: { href: string; label: string; icon: typeof FileText }) {
   const inner = (
     <>
-      <Icon size={18} className="text-indigo-600" />
+      <Icon size={18} className="text-brand-600" />
       <span className="font-medium">{label}</span>
       {!href && <span className="ml-auto text-xs text-slate-400">coming soon</span>}
     </>
   );
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" className="card flex items-center gap-3 hover:border-indigo-300">{inner}</a>
+    <a href={href} target="_blank" rel="noreferrer" className="card flex items-center gap-3 hover:border-brand-300">{inner}</a>
   ) : (
     <div className="card flex items-center gap-3 opacity-70">{inner}</div>
   );
@@ -41,10 +42,14 @@ function LinkCard({ href, label, icon: Icon }: { href: string; label: string; ic
 
 export default function About() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-14">
+    <>
+    <div className="border-b border-line bg-white">
+      <div className="mx-auto max-w-4xl px-4 py-2 text-[11px] text-muted sm:px-6">{AFFILIATION}</div>
+    </div>
+    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="h-section">Associate Product Manager assignment · Masters India</p>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight">GST Exception Resolution Copilot</h1>
-      <p className="mt-3 text-xl text-slate-600">From status-based rules to evidence-based resolution.</p>
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">GST Exception Resolution <span className="text-brand-600">Copilot</span></h1>
+      <p className="mt-3 text-xl text-muted">From status-based rules to evidence-based resolution.</p>
 
       <section className="mt-10 grid gap-6 md:grid-cols-2">
         <div>
@@ -65,16 +70,16 @@ export default function About() {
           <table className="w-full text-sm">
             <tbody>
               {TABLE.map(([s, r]) => (
-                <tr key={s} className="border-t border-slate-100 first:border-0">
+                <tr key={s} className="border-t border-line/70 first:border-0">
                   <td className="py-1.5 pr-2 text-slate-700">{s}</td>
                   <td className={`py-1.5 font-semibold ${r === "Reject" ? "text-rose-600" : r === "Accept" ? "text-emerald-600" : "text-amber-600"}`}>{r}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+          <p className="mt-3 border-t border-line/70 pt-2 text-xs text-slate-500">
             Source:{" "}
-            <a href={SOURCES.imsActions} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+            <a href={SOURCES.imsActions} target="_blank" rel="noreferrer" className="text-brand-600 underline">
               Masters India docs, IMS Invoice Actions
             </a>
             . These are recommendations, not automatic actions: the user selects invoices, acts, then uploads to the GST portal.
@@ -105,12 +110,12 @@ export default function About() {
         <LinkCard href={LINKS.prompts} label="PROMPTS.md (real prompt log)" icon={ScrollText} />
       </section>
 
-      <section className="mt-12 border-t border-slate-200 pt-6">
+      <section id="sources" className="mt-12 scroll-mt-6 border-t border-line pt-6">
         <h2 className="h-section">Sources (public documentation, checked 12 Dec 2026)</h2>
         <ul className="mt-3 space-y-1.5 text-sm">
           {SOURCE_LIST.map(([label, href, note]) => (
             <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer" className="text-indigo-600 underline">{label}</a>
+              <a href={href} target="_blank" rel="noreferrer" className="text-brand-600 underline">{label}</a>
               <span className="text-slate-500">: {note}</span>
             </li>
           ))}
@@ -121,5 +126,7 @@ export default function About() {
         </p>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

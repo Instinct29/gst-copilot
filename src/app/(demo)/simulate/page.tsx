@@ -10,7 +10,7 @@ const ACTOR: Record<Actor, string> = {
   System: "bg-slate-500",
   Rules: "bg-sky-500",
   AI: "bg-fuchsia-500",
-  Accountant: "bg-indigo-600",
+  Accountant: "bg-brand-600",
   Supplier: "bg-amber-500",
 };
 
@@ -31,7 +31,7 @@ export default function SimulatePage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Verified resolution</h1>
-          <p className="text-sm text-slate-600">An exception closes only when the next IMS / GSTR-2B / reconciliation confirms it, not when someone replies.</p>
+          <p className="text-sm text-muted">An exception closes only when the next IMS / GSTR-2B / reconciliation confirms it, not when someone replies.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={simulate} disabled={simulated || !email.approved} className="btn-primary">
@@ -42,7 +42,7 @@ export default function SimulatePage() {
       </div>
       {!email.approved && (
         <div className="card border-amber-200 bg-amber-50 text-sm">
-          Approve the supplier follow-up first. <Link href="/follow-up/kaveri" className="font-medium text-indigo-700">Go to follow-up →</Link>
+          Approve the supplier follow-up first. <Link href="/follow-up/kaveri" className="font-medium text-brand-700">Go to follow-up →</Link>
         </div>
       )}
 
@@ -52,14 +52,14 @@ export default function SimulatePage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="card overflow-hidden p-0 lg:col-span-3">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500">
+        <div className="card overflow-x-auto p-0 lg:col-span-3">
+          <table className="w-full min-w-[480px] text-sm">
+            <thead className="bg-surface text-left text-xs text-slate-500">
               <tr><th className="px-4 py-2">Document</th><th className="px-4 py-2">Exception status</th><th className="px-4 py-2">ITC status</th></tr>
             </thead>
             <tbody>
               {list.map((i) => (
-                <tr key={i.id} className="border-t border-slate-100">
+                <tr key={i.id} className="border-t border-line/70">
                   <td className="px-4 py-2">
                     <div className="font-mono text-xs">{(i.supplierReported ?? i.pr).invoiceNo}</div>
                     {simulated && i.nextPeriod && status[i.id].exception !== "Open" && (
@@ -76,7 +76,7 @@ export default function SimulatePage() {
 
         <div className="card lg:col-span-2">
           <div className="h-section mb-3">Audit trail</div>
-          <ol className="relative space-y-4 border-l border-slate-200 pl-5">
+          <ol className="relative space-y-4 border-l border-line pl-5">
             {audit.map((e, n) => (
               <li key={n} className="relative">
                 <span className={`absolute -left-[26px] top-1 h-3 w-3 rounded-full ring-2 ring-white ${ACTOR[e.actor]}`} />

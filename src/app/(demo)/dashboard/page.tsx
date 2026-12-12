@@ -40,7 +40,7 @@ export default function Dashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">OKR dashboard</h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">Illustrative: no real data</span> How a pilot would be measured. Every number below is a target, not a result.
         </p>
       </div>
@@ -51,7 +51,7 @@ export default function Dashboard() {
             <div className="text-sm font-semibold">{x.o}</div>
             <div className="mt-3 space-y-3">
               {x.krs.map(([k, target]) => (
-                <div key={k} className="rounded-lg border border-slate-100 p-3">
+                <div key={k} className="rounded-lg border border-line/70 p-3">
                   <div className="text-xs text-slate-500">{k}</div>
                   <div className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Pilot target (illustrative)</div>
                   <div className="text-xl font-bold">{target}</div>
@@ -73,7 +73,7 @@ export default function Dashboard() {
                 <XAxis dataKey="p" fontSize={12} />
                 <YAxis fontSize={12} />
                 <Tooltip />
-                <Line type="monotone" dataKey="prevented" name="Target: prevented / month" stroke="#4f46e5" strokeWidth={2} />
+                <Line type="monotone" dataKey="prevented" name="Target: prevented / month" stroke="#0c75ff" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -89,7 +89,7 @@ export default function Dashboard() {
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="precision" name="Target: precision (review + audit)" stroke="#0d9488" strokeWidth={2} />
-                <Line type="monotone" dataKey="beforeDraft2b" name="Target: actioned before draft GSTR-2B" stroke="#d97706" strokeWidth={2} />
+                <Line type="monotone" dataKey="beforeDraft2b" name="Target: actioned before draft GSTR-2B" stroke="#ffa653" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>

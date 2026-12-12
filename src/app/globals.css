@@ -1,25 +1,87 @@
 @import "tailwindcss";
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/*
+ * Design tokens. Palette and type style sampled from mastersindia.co and docs.mastersindia.co
+ * (12 Dec 2026) so the prototype reads as a feature inside a GST product. No logos or brand
+ * assets are used; this is not an official product.
+ *   primary  #1890FF / #0C75FF (site CTA blues)   accent  #FFA653 (site orange)
+ *   ink      #1D2B36 (site headings)              muted   #556575 (site body text)
+ *   surface  #F6F7FA (docs background tint)       soft    #E0EEFF (docs selected tint)
+ *   fonts    Poppins (site headings), Inter (docs body)
+ */
+@theme {
+  --color-brand-50: #eef6ff;
+  --color-brand-100: #e0eeff;
+  --color-brand-200: #bcdcff;
+  --color-brand-300: #8cc4ff;
+  --color-brand-400: #4fa8ff;
+  --color-brand-500: #1890ff;
+  --color-brand-600: #0c75ff;
+  --color-brand-700: #0a5fd1;
+  --color-brand-800: #0d4ea6;
+  --color-brand-900: #12407f;
+
+  --color-accent-50: #fff6ed;
+  --color-accent-100: #ffead6;
+  --color-accent-400: #ffa653;
+  --color-accent-600: #d9731a;
+  --color-accent-700: #b35a0f;
+
+  --color-ink: #1d2b36;
+  --color-muted: #556575;
+  --color-surface: #f6f7fa;
+  --color-line: #e3e8ef;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-poppins), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-surface font-sans text-[15px] leading-relaxed text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight text-ink;
+  }
+  h1 {
+    @apply text-2xl font-semibold;
+  }
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  summary {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
+  }
+  table {
+    @apply w-full;
+  }
+  thead th {
+    @apply text-[11px] font-semibold uppercase tracking-wide text-muted;
+  }
+  tbody tr {
+    @apply transition-colors hover:bg-surface/70;
+  }
 }
 
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+  @apply rounded-xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)];
 }
 @utility btn {
-  @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-indigo-600 text-white hover:bg-indigo-700;
+  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
 }
 @utility btn-secondary {
-  @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-100;
+  @apply btn border border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50;
 }
 @utility btn-danger {
   @apply btn border border-rose-300 bg-white text-rose-700 hover:bg-rose-50;
 }
 @utility h-section {
-  @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+  @apply text-[11px] font-semibold uppercase tracking-wider text-muted;
 }

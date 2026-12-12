@@ -24,16 +24,16 @@ export default function SupplierPage() {
   const status = useDemo((s) => s.status);
   const [open, setOpen] = useState<Record<string, boolean>>({ invoice_number_mismatch: true, credit_note_review: true, ims_checkpoint: true });
 
-  if (!supplier) return <div className="card">This supplier is outside the demo scope. <Link className="text-indigo-600" href="/queue">Back to queue</Link></div>;
+  if (!supplier) return <div className="card">This supplier is outside the demo scope. <Link className="text-brand-600" href="/queue">Back to queue</Link></div>;
   const list = invoices.filter((i) => i.supplierId === supplier.id);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href="/queue" className="text-xs text-indigo-600">← Action queue</Link>
+          <Link href="/queue" className="text-xs text-brand-600">← Action queue</Link>
           <h1 className="text-2xl font-bold">{supplier.name}</h1>
-          <p className="text-sm text-slate-600">GSTIN {supplier.gstin} · {list.length} exception documents</p>
+          <p className="text-sm text-muted">GSTIN {supplier.gstin} · {list.length} exception documents</p>
         </div>
         <Link href={`/follow-up/${supplier.id}`} className="btn-primary"><Mail size={16} /> Draft consolidated follow-up</Link>
       </div>
@@ -61,8 +61,8 @@ export default function SupplierPage() {
               <span className="ml-1 rounded-full bg-slate-100 px-2 text-xs">{items.length}</span>
             </button>
             {isOpen && (
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs text-slate-500">
+              <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm">
+                <thead className="bg-surface text-left text-xs text-slate-500">
                   <tr>
                     <th className="px-5 py-2">Document</th>
                     <th className="px-3 py-2">Value / tax</th>
@@ -78,7 +78,7 @@ export default function SupplierPage() {
                     const st = status[inv.id];
                     const deep = inv.issue !== "reporting_timing";
                     return (
-                      <tr key={inv.id} className="border-t border-slate-100 align-top">
+                      <tr key={inv.id} className="border-t border-line/70 align-top">
                         <td className="px-5 py-2.5">
                           <div className="font-mono text-xs">{inv.issue === "credit_note_review" ? inv.supplierReported!.invoiceNo : inv.pr.invoiceNo}</div>
                           {inv.supplierReported && inv.supplierReported.invoiceNo !== inv.pr.invoiceNo && inv.issue !== "credit_note_review" && (
@@ -88,7 +88,7 @@ export default function SupplierPage() {
                         </td>
                         <td className="px-3 py-2.5 text-xs">{inr((inv.supplierReported ?? inv.pr).taxable)}<br /><span className="text-slate-500">tax {inr(tax(inv.supplierReported ?? inv.pr))}</span></td>
                         <td className="px-3 py-2.5"><RecChip rec={inv.existingRec} /></td>
-                        <td className={`max-w-xs px-3 py-2.5 text-xs ${r.differsFromExisting ? "font-medium text-indigo-700" : "text-slate-600"}`}>{r.headline}</td>
+                        <td className={`max-w-xs px-3 py-2.5 text-xs ${r.differsFromExisting ? "font-medium text-brand-700" : "text-muted"}`}>{r.headline}</td>
                         <td className="space-y-1 px-3 py-2.5">
                           <div><ExceptionBadge s={st.exception} /></div>
                           <div><ItcBadge s={st.itc} /></div>
@@ -100,7 +100,7 @@ export default function SupplierPage() {
                     );
                   })}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </div>
         );

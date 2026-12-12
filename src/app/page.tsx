@@ -25,7 +25,7 @@ const TABLE = [
   ["Not Present in Purchase", "Pending"],
 ];
 
-function LinkCard({ href, label, icon: Icon }: { href: string; label: string; icon: typeof FileText }) {
+function LinkCard({ href, label, icon: Icon, extra }: { href: string; label: string; icon: typeof FileText; extra?: { href: string; label: string } }) {
   const inner = (
     <>
       <Icon size={18} className="text-brand-600" />
@@ -34,7 +34,10 @@ function LinkCard({ href, label, icon: Icon }: { href: string; label: string; ic
     </>
   );
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" className="card flex items-center gap-3 hover:border-brand-300">{inner}</a>
+    <div className="card flex items-center gap-3 hover:border-brand-300">
+      <a href={href} target="_blank" rel="noreferrer" className="flex flex-1 items-center gap-3 rounded">{inner}</a>
+      {extra && <a href={extra.href} download className="rounded text-xs font-medium text-brand-700 hover:underline">{extra.label}</a>}
+    </div>
   ) : (
     <div className="card flex items-center gap-3 opacity-70">{inner}</div>
   );
@@ -104,7 +107,7 @@ export default function About() {
       </div>
 
       <section className="mt-12 grid gap-3 sm:grid-cols-2">
-        <LinkCard href={LINKS.deck} label="Slide deck (6 slides)" icon={Presentation} />
+        <LinkCard href={LINKS.deck} label="Slide deck (6 slides)" icon={Presentation} extra={{ href: LINKS.deckPptx, label: "download .pptx" }} />
         <LinkCard href={LINKS.writeup} label="Write-up" icon={FileText} />
         <LinkCard href={LINKS.repo} label="Code repository" icon={Code2} />
         <LinkCard href={LINKS.prompts} label="PROMPTS.md (real prompt log)" icon={ScrollText} />

@@ -44,6 +44,7 @@ The demo clock is fixed: today 12 Dec 2026, period Nov-2026, draft GSTR-2B gener
 
 ## Project docs
 
+- [Slide deck (PDF)](docs/deck.pdf), also served by the app at `/deck.pdf` · [download .pptx](docs/deck.pptx)
 - [CLAUDE.md](CLAUDE.md): the locked approach, safety principles and demo scenario
 - [PROMPTS.md](PROMPTS.md): the real prompt log, including what review caught and how it was fixed
 - [SOURCES.md](SOURCES.md): the public documentation behind every claim

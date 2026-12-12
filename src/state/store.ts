@@ -1,0 +1,145 @@
+"use client";
+import { create } from "zustand";
+import type { ExceptionStatus, ItcStatus } from "@/data/types";
+import { invoices, HERO_TYPO_A, HERO_TYPO_B, CREDIT_NOTE } from "@/data/invoices";
+import { DEMO } from "@/data/calendar";
+import { ai } from "@/ai/outputs";
+
+export type Actor = "System" | "Rules" | "AI" | "Accountant" | "Supplier";
+export interface AuditEntry {
+  at: string;
+  actor: Actor;
+  invoiceId?: string;
+  text: string;
+  detail?: string;
+}
+export type DecisionAction = "verify" | "execute_reject" | "accept" | "reject" | "different_invoice" | "pending_remark";
+export interface Decision {
+  action: DecisionAction;
+  note: string;
+}
+
+interface Status {
+  exception: ExceptionStatus;
+  itc: ItcStatus;
+}
+
+interface State {
+  status: Record<string, Status>;
+  decisions: Record<string, Decision>;
+  email: { approved: boolean; subject?: string; body?: string; invoiceIds: string[] };
+  simulated: boolean;
+  audit: AuditEntry[];
+  clock: number;
+  decide: (invoiceId: string, d: Decision) => void;
+  approveEmail: (subject: string, body: string, invoiceIds: string[]) => void;
+  simulate: () => void;
+  reset: () => void;
+}
+
+const DECISION_TEXT: Record<DecisionAction, string> = {
+  verify: "Chose: verify with supplier (Reject not executed)",
+  pending_remark: "Chose: mark Pending in IMS with remark asking supplier to confirm the number (remark visible to supplier)",
+  execute_reject: "Chose: execute Reject anyway",
+  accept: "Chose: Accept",
+  reject: "Chose: Reject",
+  different_invoice: "Marked as a different invoice",
+};
+
+function seed() {
+  const status: Record<string, Status> = {};
+  for (const i of invoices) status[i.id] = { exception: i.exceptionStatus, itc: i.itcStatus };
+  const aiTag = ai.generated ? `${ai.source ?? "Claude"} · ${ai.model}, prompts ${ai.promptVersion}` : "AI outputs not generated";
+  const audit: AuditEntry[] = [
+    { at: "12 Dec 2026 09:00", actor: "System", text: `Reconciliation for ${DEMO.period}: ${DEMO.totals.invoices} invoices, ${DEMO.totals.exceptions} exceptions`, detail: "Source: purchase register vs GSTR-2B / IMS" },
+    { at: "Oct-2026 cycle", actor: "Accountant", invoiceId: CREDIT_NOTE, text: "Credit note kept Pending in IMS for Oct-2026" },
+    ...[HERO_TYPO_A, HERO_TYPO_B].map((id) => {
+      const s = invoices.find((i) => i.id === id)!.reconStatus;
+      return { at: "12 Dec 2026 09:00", actor: "Rules" as const, invoiceId: id, text: `Existing IMS recommendation: Reject (${s} → Reject)` };
+    }),
+    { at: "12 Dec 2026 09:01", actor: "Rules", text: `Copilot evidence and similarity computed (${DEMO.rulesVersion})` },
+    { at: "12 Dec 2026 09:01", actor: "AI", text: "Explanations and supplier draft attached", detail: aiTag },
+  ];
+  return {
+    status,
+    decisions: {},
+    email: { approved: false, invoiceIds: [] as string[] },
+    simulated: false,
+    audit,
+    clock: 0,
+  };
+}
+
+function nextTime(clock: number) {
+  const m = 10 + clock * 3;
+  return `12 Dec 2026 ${String(10 + Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+export const useDemo = create<State>((set, get) => ({
+  ...seed(),
+
+  decide: (invoiceId, d) =>
+    set((s) => {
+      const cur = s.status[invoiceId];
+      let exception: ExceptionStatus = "Investigated";
+      if (d.action === "accept") exception = "Matched";
+      return {
+        decisions: { ...s.decisions, [invoiceId]: d },
+        status: { ...s.status, [invoiceId]: { ...cur, exception } },
+        clock: s.clock + 1,
+        audit: [...s.audit, { at: nextTime(s.clock), actor: "Accountant", invoiceId, text: DECISION_TEXT[d.action], detail: d.note || undefined }],
+      };
+    }),
+
+  approveEmail: (subject, body, invoiceIds) =>
+    set((s) => {
+      const status = { ...s.status };
+      for (const id of invoiceIds) {
+        if (s.decisions[id]?.action === "execute_reject") continue;
+        if (status[id].exception === "Open" || status[id].exception === "Investigated")
+          status[id] = { ...status[id], exception: "Awaiting supplier" };
+      }
+      return {
+        email: { approved: true, subject, body, invoiceIds },
+        status,
+        clock: s.clock + 1,
+        audit: [
+          ...s.audit,
+          { at: nextTime(s.clock), actor: "Accountant", text: `Approved consolidated follow-up covering ${invoiceIds.length} documents`, detail: `Subject: ${subject}` },
+          { at: nextTime(s.clock), actor: "System", text: "Sent via existing email system (simulated)" },
+        ],
+      };
+    }),
+
+  simulate: () => {
+    if (get().simulated) return;
+    set((s) => {
+      const status = { ...s.status };
+      const audit = [...s.audit];
+      let lateResolved = 0;
+      let carried = 0;
+      for (const inv of invoices) {
+        if (status[inv.id].exception !== "Awaiting supplier" || !inv.nextPeriod) continue;
+        const ok = inv.nextPeriod.reportedAfter !== null || inv.nextPeriod.correctedPr;
+        if (!ok) {
+          carried++;
+          continue;
+        }
+        // Matching closes the exception. Eligibility is a separate review: never auto "Eligible".
+        status[inv.id] = { exception: "Resolved", itc: "Eligibility review" };
+        if (inv.issue === "reporting_timing") lateResolved++;
+        else {
+          audit.push({ at: "Dec-2026 cycle", actor: "Supplier", invoiceId: inv.id, text: "Supplier replied", detail: inv.nextPeriod.outcome });
+          audit.push({ at: "Dec-2026 cycle", actor: "System", invoiceId: inv.id, text: "Next reconciliation confirms Match → exception Resolved; ITC status: Eligibility review (not auto-Eligible)" });
+        }
+      }
+      if (lateResolved)
+        audit.push({ at: "Dec-2026 cycle", actor: "System", text: `${lateResolved} late invoices now in IMS/2B with matching values → Resolved; ITC status: Eligibility review` });
+      if (carried)
+        audit.push({ at: "Dec-2026 cycle", actor: "System", text: `${carried} invoice still not reported → carried forward, stays Awaiting supplier` });
+      return { status, audit, simulated: true };
+    });
+  },
+
+  reset: () => set(seed()),
+}));

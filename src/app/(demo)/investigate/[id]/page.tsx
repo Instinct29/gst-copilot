@@ -1,0 +1,188 @@
+"use client";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { Check, X, Minus, ShieldAlert, Scale, HelpCircle, Sparkles } from "lucide-react";
+import { getInvoice, tax, HERO_TYPO_A, HERO_TYPO_B, CREDIT_NOTE } from "@/data/invoices";
+import { getSupplier } from "@/data/suppliers";
+import { DEMO, fmtDate, inr } from "@/data/calendar";
+import type { DocRecord, Source } from "@/data/types";
+import { recommend } from "@/rules/recommend";
+import { ai } from "@/ai/outputs";
+import type { InvestigationAI } from "@/ai/prompts";
+import { useDemo, type DecisionAction } from "@/state/store";
+import { AiLabel, ExceptionBadge, ItcBadge, RecChip, SourceTag } from "@/components/badges";
+
+const AI_KEY: Record<string, "typoA" | "typoB" | "creditNote"> = { [HERO_TYPO_A]: "typoA", [HERO_TYPO_B]: "typoB", [CREDIT_NOTE]: "creditNote" };
+
+const docLine = (r: DocRecord) => `${r.invoiceNo} · ${fmtDate(r.date)} · taxable ${inr(r.taxable)} · CGST ${inr(r.cgst)} · SGST ${inr(r.sgst)}`;
+
+export default function InvestigatePage() {
+  const { id } = useParams<{ id: string }>();
+  const inv = getInvoice(id);
+  const st = useDemo((s) => (inv ? s.status[inv.id] : undefined));
+  const decision = useDemo((s) => (inv ? s.decisions[inv.id] : undefined));
+  const decide = useDemo((s) => s.decide);
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState<DecisionAction | null>(null);
+
+  if (!inv || !st) return <div className="card">Document not found. <Link href="/queue" className="text-indigo-600">Back</Link></div>;
+  const supplier = getSupplier(inv.supplierId)!;
+  const r = recommend(inv);
+  const aiOut: InvestigationAI | undefined = ai.generated && AI_KEY[inv.id] ? ai.outputs[AI_KEY[inv.id]] : undefined;
+  const exposure = tax(inv.supplierReported ?? inv.pr);
+
+  const evidence: { text: string; source: Source }[] = [
+    { text: inv.issue === "credit_note_review" ? "No matching credit note booked in the purchase register" : docLine(inv.pr), source: "Purchase register" },
+    ...(inv.supplierReported ? [{ text: docLine(inv.supplierReported), source: "GSTR-1/IFF (supplier-reported)" as Source }] : []),
+    { text: `IMS action so far: ${inv.imsAction}`, source: "IMS" },
+    { text: `Reconciliation status: ${inv.reconStatus} → existing recommendation: ${inv.existingRec}`, source: "Reconciliation" },
+    ...(inv.po || inv.grn ? [{ text: `${[inv.po, inv.grn].filter(Boolean).join(" / ")} on file (where available)`, source: "PO/GRN" as Source }] : []),
+    { text: supplier.signals[0].label + ": " + supplier.signals[0].value + " (proves the supplier filed, nothing more)", source: "Filing-status API" },
+  ];
+
+  const implications = aiOut?.implications ?? [
+    inv.existingRec === "Reject"
+      ? `Executing Reject notifies the supplier and may delay ${inr(exposure)} of potential ITC.`
+      : inv.docType === "Credit note"
+      ? `The existing recommendation (${inv.existingRec}) cannot be executed for this document. Potential ITC reduction if accepted: ${inr(exposure)}.`
+      : `The existing recommendation (${inv.existingRec}) cannot be executed for this document.`,
+    r.headline,
+    "ITC eligibility is reviewed separately. Matching records does not make the ITC eligible.",
+  ];
+
+  type Act = { action: DecisionAction; label: string; kind: "primary" | "secondary" | "danger"; recommended?: boolean };
+  const acts: Act[] =
+    r.code === "verify_dont_reject"
+      ? [
+          { action: "verify", label: "Verify with supplier", kind: "primary", recommended: true },
+          { action: "execute_reject", label: "Execute Reject anyway", kind: "danger" },
+          { action: "different_invoice", label: "Mark as different invoice", kind: "secondary" },
+        ]
+      : r.code === "pending_with_remark"
+        ? [
+            { action: "pending_remark", label: "Mark Pending with remark to supplier", kind: "primary", recommended: true },
+            { action: "execute_reject", label: "Execute Reject anyway", kind: "danger" },
+            { action: "different_invoice", label: "Mark as different invoice", kind: "secondary" },
+          ]
+        : [
+            { action: "accept", label: "Accept", kind: r.code === "act_before_checkpoint" ? "primary" : "secondary", recommended: r.code === "act_before_checkpoint" },
+            { action: "reject", label: "Reject", kind: "secondary" },
+          ];
+
+  const confirm = (a: Act) => {
+    if (!a.recommended && !note.trim()) {
+      setPending(a.action);
+      return;
+    }
+    decide(inv.id, { action: a.action, note: note.trim() });
+    setPending(null);
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Link href={`/supplier/${supplier.id}`} className="text-xs text-indigo-600">← {supplier.name}</Link>
+          <h1 className="text-2xl font-bold">Investigation · <span className="font-mono text-xl">{(inv.supplierReported ?? inv.pr).invoiceNo}</span></h1>
+          <p className="text-sm text-slate-600">{inv.docType} · {fmtDate(inv.pr.date)} · {inv.docType === "Credit note" ? "potential ITC reduction if accepted" : "potential ITC at stake"} {inr(exposure)}</p>
+        </div>
+        <div className="flex gap-2"><ExceptionBadge s={st.exception} /><ItcBadge s={st.itc} /></div>
+      </div>
+
+      {/* Existing vs Copilot */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="card border-slate-300 bg-slate-50">
+          <div className="h-section">Existing recommendation (status-based)</div>
+          <div className="mt-2 flex items-center gap-2 text-lg font-semibold"><RecChip rec={inv.existingRec} /></div>
+          <p className="mt-2 text-sm text-slate-600">Rule: <i>{inv.reconStatus}</i> → {inv.existingRec}</p>
+        </div>
+        <div className="card border-indigo-300 bg-indigo-50/50">
+          <div className="h-section text-indigo-700">Copilot assessment (evidence-based)</div>
+          <div className="mt-2 text-lg font-semibold text-indigo-900">{r.headline}</div>
+          <p className="mt-2 text-sm text-slate-700">{r.detail}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-5">
+        <div className="space-y-5 lg:col-span-3">
+          <div className="card">
+            <div className="flex items-center justify-between"><div className="h-section">What happened</div>{aiOut && <AiLabel text="AI explanation of rules facts" />}</div>
+            <p className="mt-2 text-sm">{aiOut?.whatHappened ?? r.detail}</p>
+            {!aiOut && AI_KEY[inv.id] && <p className="mt-2 text-xs text-amber-700">AI explanation not generated yet (run <code>npm run generate:ai</code>). Showing the rules engine&apos;s text.</p>}
+          </div>
+
+          <div className="card">
+            <div className="h-section mb-2">Evidence</div>
+            <ul className="space-y-2">
+              {evidence.map((e) => (
+                <li key={e.text} className="flex items-start justify-between gap-3 text-sm">
+                  <span className="font-mono text-xs leading-5">{e.text}</span>
+                  <SourceTag s={e.source} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {r.match && (
+            <div className="card">
+              <div className="flex items-center justify-between">
+                <div className="h-section">Rules-computed similarity</div>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.match.band === "high" ? "bg-emerald-100 text-emerald-800" : r.match.band === "medium" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800"}`}>{r.match.label}</span>
+              </div>
+              <table className="mt-2 w-full text-sm">
+                <tbody>
+                  {r.match.checks.map((c) => (
+                    <tr key={c.field} className="border-t border-slate-100">
+                      <td className="py-1.5 pr-2">{c.pass ? <Check size={15} className="text-emerald-600" /> : c.supporting ? <Minus size={15} className="text-slate-400" /> : <X size={15} className="text-rose-600" />}</td>
+                      <td className="py-1.5 pr-3 font-medium">{c.field}{c.supporting && <span className="ml-1 text-xs font-normal text-slate-400">(supporting)</span>}</td>
+                      <td className="py-1.5 font-mono text-xs text-slate-600">{c.detail}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-2 text-xs text-slate-500">Computed by {DEMO.rulesVersion}. A potential match, not confirmation that these are the same invoice.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-5 lg:col-span-2">
+          <div className="card border-amber-200">
+            <div className="h-section flex items-center gap-1 text-amber-700"><HelpCircle size={14} /> Uncertainty</div>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{(aiOut?.uncertainty ?? r.uncertainty).map((u) => <li key={u}>{u}</li>)}</ul>
+          </div>
+          <div className="card">
+            <div className="h-section flex items-center gap-1"><Scale size={14} /> Financial &amp; compliance implications</div>
+            <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{implications.map((u) => <li key={u}>{u}</li>)}</ul>
+          </div>
+
+          <div className="card border-indigo-200">
+            <div className="h-section flex items-center gap-1"><ShieldAlert size={14} /> Accountant decision</div>
+            {decision ? (
+              <p className="mt-2 text-sm">Recorded: <b>{acts.find((a) => a.action === decision.action)?.label}</b>{decision.note && <> · &ldquo;{decision.note}&rdquo;</>}. Logged in the audit trail.</p>
+            ) : (
+              <>
+                {aiOut && <p className="mt-2 flex items-center gap-1 text-xs text-fuchsia-700"><Sparkles size={12} /> {aiOut.recommendation}</p>}
+                <div className="mt-3 flex flex-col gap-2">
+                  {acts.map((a) => (
+                    <button key={a.action} onClick={() => confirm(a)} className={a.kind === "primary" ? "btn-primary justify-center" : a.kind === "danger" ? "btn-danger justify-center" : "btn-secondary justify-center"}>
+                      {a.label}{a.recommended && " (recommended)"}
+                    </button>
+                  ))}
+                  {r.code === "review_accept_or_reject_before_3b" && (
+                    <button disabled className="btn-secondary justify-center" title="Pending isn't available for this credit note">Pending (not available)</button>
+                  )}
+                </div>
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Reason / note (required when not following the recommendation)" className={`mt-3 w-full rounded-lg border p-2 text-sm ${pending ? "border-rose-400" : "border-slate-300"}`} rows={2} />
+                {pending && <p className="text-xs text-rose-600">Add a reason to record this decision.</p>}
+              </>
+            )}
+            {decision && (
+              <Link href={`/follow-up/${supplier.id}`} className="btn-primary mt-3 w-full justify-center">Next: consolidated supplier follow-up →</Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

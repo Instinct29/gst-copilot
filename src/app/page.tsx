@@ -1,0 +1,125 @@
+import Link from "next/link";
+import { ArrowRight, FileText, Presentation, Code2, ScrollText } from "lucide-react";
+import { LINKS } from "@/data/links";
+
+// Links from SOURCES.md.
+const SOURCES = {
+  imsActions: "https://docs.mastersindia.co/masters-india-gst-software/introduction/invoice-management-system-ims/ims-invoice-actions",
+};
+
+const SOURCE_LIST: [string, string, string][] = [
+  ["Masters India: IMS Invoice Actions", SOURCES.imsActions, "status-based recommendation table"],
+  ["Masters India: IMS vs Purchase Register reconciliation", "https://docs.mastersindia.co/masters-india-gst-software/introduction/reconciliation/ims-vs-purchase-register-reconciliation", "Invoice Number Mismatch bucket"],
+  ["Masters India: Track Return API", "https://docs.mastersindia.co/gst-verification-api/track-return", "filing status proves the supplier filed, not that an invoice was reported"],
+  ["ClearTax: IMS FAQ", "https://cleartax.in/s/faqs-on-invoice-management-system-ims-gst", "the 14th, recompute, deemed acceptance"],
+  ["GSTN advisory (via Maharashtra GST)", "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1768890416_375%20Attention%20%20Important%20Advisory%20on%20IMS.pdf", "credit-note Pending from the Oct 2025 period"],
+  ["Sovos: credit note Pending", "https://sovos.com/in/wiki/?p=1010", "a credit note held Pending once must then be Accepted or Rejected"],
+  ["GST Council / PIB", "https://gstcouncil.gov.in/sites/default/files/2024-02/pib1865179.pdf", "Section 16(4) outer time limit"],
+];
+
+const TABLE = [
+  ["Match / Accepted / Force Match", "Accept"],
+  ["Mismatch / Invoice Number or Date Mismatch", "Reject"],
+  ["Rejected / Probable Match", "Reject"],
+  ["Not Present in Purchase", "Pending"],
+];
+
+function LinkCard({ href, label, icon: Icon }: { href: string; label: string; icon: typeof FileText }) {
+  const inner = (
+    <>
+      <Icon size={18} className="text-indigo-600" />
+      <span className="font-medium">{label}</span>
+      {!href && <span className="ml-auto text-xs text-slate-400">coming soon</span>}
+    </>
+  );
+  return href ? (
+    <a href={href} target="_blank" rel="noreferrer" className="card flex items-center gap-3 hover:border-indigo-300">{inner}</a>
+  ) : (
+    <div className="card flex items-center gap-3 opacity-70">{inner}</div>
+  );
+}
+
+export default function About() {
+  return (
+    <main className="mx-auto max-w-4xl px-6 py-14">
+      <p className="h-section">Associate Product Manager assignment · Masters India</p>
+      <h1 className="mt-2 text-4xl font-bold tracking-tight">GST Exception Resolution Copilot</h1>
+      <p className="mt-3 text-xl text-slate-600">From status-based rules to evidence-based resolution.</p>
+
+      <section className="mt-10 grid gap-6 md:grid-cols-2">
+        <div>
+          <h2 className="text-lg font-semibold">The problem</h2>
+          <p className="mt-2 text-slate-700">
+            Based on public documentation, IMS action recommendations are driven by reconciliation <i>status</i>. An invoice
+            that very likely matches, apart from a formatting difference in its number, still gets a recommended <b>Reject</b>.
+            Rejecting can delay ITC and notifies the supplier.
+          </p>
+          <p className="mt-3 text-slate-700">
+            The Copilot improves the recommendation <b>before the accountant executes it</b>. It investigates the evidence, ranks the
+            work by real deadlines, and follows each exception until the next return period verifies it.
+          </p>
+          <p className="mt-3 text-sm text-slate-500">These gaps are hypotheses to validate with users, not claims about product behaviour.</p>
+        </div>
+        <div className="card">
+          <p className="h-section mb-2">Status-based recommendation table (public docs)</p>
+          <table className="w-full text-sm">
+            <tbody>
+              {TABLE.map(([s, r]) => (
+                <tr key={s} className="border-t border-slate-100 first:border-0">
+                  <td className="py-1.5 pr-2 text-slate-700">{s}</td>
+                  <td className={`py-1.5 font-semibold ${r === "Reject" ? "text-rose-600" : r === "Accept" ? "text-emerald-600" : "text-amber-600"}`}>{r}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+            Source:{" "}
+            <a href={SOURCES.imsActions} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+              Masters India docs, IMS Invoice Actions
+            </a>
+            . These are recommendations, not automatic actions: the user selects invoices, acts, then uploads to the GST portal.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold">How it stays safe</h2>
+        <ul className="mt-2 grid gap-2 text-sm text-slate-700 md:grid-cols-3">
+          <li className="card">Deterministic rules establish the facts. The LLM explains and drafts. The accountant approves every action.</li>
+          <li className="card">AI never decides ITC eligibility and never says two invoices are &ldquo;the same&rdquo;.</li>
+          <li className="card">Every evidence line shows its source, and every step is recorded in an audit trail.</li>
+        </ul>
+      </section>
+
+      <div className="mt-10">
+        <Link href="/queue" className="btn-primary px-5 py-3 text-base">
+          Start demo <ArrowRight size={18} />
+        </Link>
+        <span className="ml-4 text-sm text-slate-500">About 3 minutes · fictional company and suppliers</span>
+      </div>
+
+      <section className="mt-12 grid gap-3 sm:grid-cols-2">
+        <LinkCard href={LINKS.deck} label="Slide deck (6 slides)" icon={Presentation} />
+        <LinkCard href={LINKS.writeup} label="Write-up" icon={FileText} />
+        <LinkCard href={LINKS.repo} label="Code repository" icon={Code2} />
+        <LinkCard href={LINKS.prompts} label="PROMPTS.md (real prompt log)" icon={ScrollText} />
+      </section>
+
+      <section className="mt-12 border-t border-slate-200 pt-6">
+        <h2 className="h-section">Sources (public documentation, checked 12 Dec 2026)</h2>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          {SOURCE_LIST.map(([label, href, note]) => (
+            <li key={href}>
+              <a href={href} target="_blank" rel="noreferrer" className="text-indigo-600 underline">{label}</a>
+              <span className="text-slate-500">: {note}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-slate-500">
+          Fuzzy matching of format differences and automated vendor emails already exist in the market. This prototype focuses on
+          what happens after a near-match is found.
+        </p>
+      </section>
+    </main>
+  );
+}

@@ -107,7 +107,7 @@ export default function InvestigatePage() {
           <div className="absolute inset-y-0 left-0 w-1.5 bg-brand-500" aria-hidden />
           <div className="h-section text-brand-700">Copilot assessment (evidence-based)</div>
           <div className="mt-2 font-display text-xl font-semibold leading-snug text-brand-900">{r.headline}</div>
-          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/80" title={r.detail}>{r.summary}</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink/80" title={r.detail}>{r.summary}</p>
         </div>
       </div>
 

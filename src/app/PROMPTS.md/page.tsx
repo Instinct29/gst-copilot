@@ -12,6 +12,7 @@ export default function PromptsPage() {
   const md = readFileSync(path.join(process.cwd(), "PROMPTS.md"), "utf8");
   return (
     <MarkdownDoc
+      wide
       markdown={md}
       eyebrow="Prompt log · PROMPTS.md"
       actions={

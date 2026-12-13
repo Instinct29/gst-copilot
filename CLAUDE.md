@@ -89,6 +89,6 @@ So an invoice that is very likely the same transaction with an invoice-number ty
 6. One submission page linking deck, live demo, repo, write-up.
 
 ## Working rules
-- Log every meaningful prompt Manthan gives you (and the outcome) in PROMPTS.md — they are needed verbatim for slides 2–3 and the write-up. Never invent prompts.
+- Log every meaningful prompt Manthan gives you (and the outcome) in PROMPTS.md — they are needed for slides 2–3 and the write-up. Prompts may be lightly edited for readability (spelling, casing, filler, numbered steps) without changing meaning; verbatim originals stay in git history. Never merge or invent prompts.
 - Honesty: no fake customer quotes or fake user research. Validation is proposed in the rollout plan.
 - Keep it simple and demo-reliable: the demo must never break in front of an interviewer.

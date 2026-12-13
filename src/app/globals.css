@@ -87,6 +87,57 @@
 }
 
 /* Print / "Save as PDF" for rendered docs (e.g. /writeup): no nav, no footer, no card chrome. */
+/* PROMPTS.md: wide tables wrap text; on phones each row becomes a stacked card. */
+.doc-wide .doc-table th:first-child,
+.doc-wide .doc-table td:first-child {
+  width: 2.5rem;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .doc-wide .doc-article {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .doc-wide .doc-table {
+    border: 0;
+    background: transparent;
+  }
+  .doc-wide .doc-table thead {
+    display: none;
+  }
+  .doc-wide .doc-table table,
+  .doc-wide .doc-table tbody,
+  .doc-wide .doc-table tr,
+  .doc-wide .doc-table td {
+    display: block;
+    width: 100%;
+  }
+  .doc-wide .doc-table tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.25rem 0;
+  }
+  .doc-wide .doc-table td {
+    border: 0;
+    padding: 0.35rem 0.75rem;
+  }
+  .doc-wide .doc-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .doc-wide .doc-table td:first-child {
+    font-weight: 600;
+    color: var(--color-brand-700);
+  }
+}
+
 @media print {
   @page {
     margin: 16mm 14mm;

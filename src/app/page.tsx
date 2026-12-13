@@ -70,7 +70,7 @@ export default function About() {
           </p>
           <p className="mt-3 text-sm text-slate-500">These gaps are hypotheses to validate with users, not claims about product behaviour.</p>
         </div>
-        <div className="card">
+        <div className="card self-start">
           <p className="h-section mb-2">Status-based recommendation table (public docs)</p>
           <table className="w-full text-sm">
             <tbody>

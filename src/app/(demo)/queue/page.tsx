@@ -25,7 +25,7 @@ export default function QueuePage() {
     const hero = suppliers[0];
     const heroSummary = {
       ...summarise(hero.id, hero.name, hero.gstin, invoices.filter((i) => i.supplierId === hero.id)),
-      headline: "2 Reject recommendations need verification · 1 credit note where Pending isn't available",
+      headline: "2 Reject recommendations the evidence doesn't support · 1 credit note where Pending isn't available",
     };
     return [heroSummary, ...otherSupplierSummaries].map(rank).sort((a, b) => b.score - a.score);
   }, []);
@@ -45,7 +45,7 @@ export default function QueuePage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi label="Exceptions" value={`${DEMO.totals.exceptions}`} sub={`of ${DEMO.totals.invoices} purchase invoices · ${DEMO.period}`} />
         <Kpi label="Potential ITC exposure" value={inr(exposure)} sub="Not a loss: under review" />
-        <Kpi label="Draft GSTR-2B generation" value={`${daysBetween(DEMO.today, DEMO.imsCheckpoint)} days`} sub={`${fmtDate(DEMO.imsCheckpoint)}: no-action records deemed accepted`} warn />
+        <Kpi label="Draft GSTR-2B generation" value={`${daysBetween(DEMO.today, DEMO.imsCheckpoint)} days`} sub={`${fmtDate(DEMO.imsCheckpoint)}: no-action records in it are deemed accepted. A supplier's records go in only if filed by the cut-off; otherwise next period.`} warn />
         <Kpi label="GSTR-3B due" value={`${daysBetween(DEMO.today, DEMO.gstr3bDue)} days`} sub={fmtDate(DEMO.gstr3bDue)} />
       </div>
 

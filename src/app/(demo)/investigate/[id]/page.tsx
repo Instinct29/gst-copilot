@@ -35,6 +35,7 @@ export default function InvestigatePage() {
   const evidence: { text: string; source: Source }[] = [
     { text: inv.issue === "credit_note_review" ? "No matching credit note booked in the purchase register" : docLine(inv.pr), source: "Purchase register" },
     ...(inv.supplierReported ? [{ text: docLine(inv.supplierReported), source: supplierRecordSource(inv.supplierId, inv.supplierReported.date) }] : []),
+    ...(inv.invoiceCopy ? [{ text: `Invoice copy (OCR, simulated): shows ${inv.invoiceCopy.invoiceNo}${inv.invoiceCopy.irnPresent ? ", IRN present" : ""}`, source: "Invoice OCR" as Source }] : []),
     { text: `IMS action so far: ${inv.imsAction}`, source: "IMS" },
     { text: `Reconciliation status: ${inv.reconStatus} → existing recommendation: ${inv.existingRec}`, source: "Reconciliation" },
     ...(inv.po || inv.grn ? [{ text: `${[inv.po, inv.grn].filter(Boolean).join(" / ")} on file (where available)`, source: "PO/GRN" as Source }] : []),
@@ -57,9 +58,10 @@ export default function InvestigatePage() {
 
   type Act = { action: DecisionAction; label: string; kind: "primary" | "secondary" | "danger"; recommended?: boolean };
   const acts: Act[] =
-    r.code === "verify_dont_reject"
+    r.code === "accept_fix_register"
       ? [
-          { action: "pending_remark", label: "Mark Pending with remark to supplier", kind: "primary", recommended: true },
+          { action: "accept_fix_register", label: "Accept in IMS + fix our register (Force Match)", kind: "primary", recommended: true },
+          { action: "pending_remark", label: "Mark Pending instead", kind: "secondary" },
           { action: "execute_reject", label: "Execute Reject anyway", kind: "danger" },
           { action: "different_invoice", label: "Mark as different invoice", kind: "secondary" },
         ]
@@ -110,7 +112,7 @@ export default function InvestigatePage() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-5">
-        <div className="space-y-5 lg:col-span-3">
+        <div className="min-w-0 space-y-5 lg:col-span-3">
           <div className="card">
             <div className="flex items-center justify-between"><div className="h-section">What happened</div>{aiOut && <AiLabel text="AI explanation of rules facts" />}</div>
             <p className="mt-2 text-sm">{aiOut?.whatHappened ?? r.detail}</p>
@@ -132,30 +134,41 @@ export default function InvestigatePage() {
           {r.match && (
             <div className="card">
               <div className="flex items-center justify-between">
-                <div className="h-section">Rules-computed similarity <span className="font-normal normal-case tracking-normal text-muted">· rules-based score, not a probability</span></div>
+                <div className="h-section">Rules-computed field checks</div>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.match.band === "high" ? "bg-emerald-100 text-emerald-800" : r.match.band === "medium" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800"}`}>{r.match.label}</span>
               </div>
-              <table className="mt-2 w-full text-sm">
+              <div className="overflow-x-auto"><table className="mt-2 w-full text-sm">
                 <tbody>
                   {r.match.checks.map((c) => (
                     <tr key={c.field} className="border-t border-line/70">
                       <td className="py-1.5 pr-2">{c.pass ? <Check size={15} className="text-emerald-600" /> : c.supporting ? <Minus size={15} className="text-slate-400" /> : <X size={15} className="text-rose-600" />}</td>
                       <td className="py-1.5 pr-3 font-medium">{c.field}{c.supporting && <span className="ml-1 text-xs font-normal text-slate-400">(supporting)</span>}</td>
-                      <td className="py-1.5 font-mono text-xs text-muted">{c.detail}</td>
+                      <td className="break-words py-1.5 font-mono text-xs text-muted">{c.detail}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
               <p className="mt-2 text-xs text-slate-500">Computed by {DEMO.rulesVersion}. A potential match, not confirmation that these are the same invoice.</p>
             </div>
           )}
         </div>
 
-        <div className="space-y-5 lg:col-span-2">
+        <div className="min-w-0 space-y-5 lg:col-span-2">
           <div className="card border-amber-200">
             <div className="h-section flex items-center gap-1 text-amber-700"><HelpCircle size={14} /> Uncertainty</div>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{(aiOut?.uncertainty ?? r.uncertainty).map((u) => <li key={u}>{u}</li>)}</ul>
           </div>
+          {r.itcEffects && (
+            <div className="card">
+              <div className="h-section">ITC effect of each option (rules-computed)</div>
+              <ul className="mt-2 space-y-1.5 text-sm">
+                {r.itcEffects.map((e) => {
+                  const [opt, rest] = [e.slice(0, e.indexOf(":")), e.slice(e.indexOf(":") + 1)];
+                  return <li key={e}><b className={opt === "Accept" ? "text-emerald-700" : opt === "Reject" ? "text-rose-700" : "text-amber-700"}>{opt}:</b>{rest}</li>;
+                })}
+              </ul>
+            </div>
+          )}
           <div className="card">
             <div className="h-section flex items-center gap-1"><Scale size={14} /> Financial &amp; compliance implications</div>
             <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{implications.map((u) => <li key={u}>{u}</li>)}</ul>

@@ -79,7 +79,7 @@ const RELATION_TEXT: Record<NumberRelation, string> = {
 };
 
 /** Rules-computed similarity between the recipient's record and the supplier-reported record. */
-export function matchScore(inv: Pick<Invoice, "po" | "grn" | "irn">, pr: DocRecord, sup: DocRecord): MatchResult {
+export function matchScore(inv: Pick<Invoice, "po" | "grn" | "irn" | "invoiceCopy">, pr: DocRecord, sup: DocRecord): MatchResult {
   const num = compareInvoiceNumbers(pr.invoiceNo, sup.invoiceNo);
   const taxOk = pr.igst === sup.igst && pr.cgst === sup.cgst && pr.sgst === sup.sgst;
   const checks: Check[] = [
@@ -90,7 +90,7 @@ export function matchScore(inv: Pick<Invoice, "po" | "grn" | "irn">, pr: DocReco
     {
       field: "Invoice number",
       pass: num.relation !== "different",
-      detail: `${pr.invoiceNo} vs ${sup.invoiceNo}: ${RELATION_TEXT[num.relation]} (${Math.round(num.similarity * 100)}%: rules-based score, not a probability)`,
+      detail: `${pr.invoiceNo} vs ${sup.invoiceNo}: ${RELATION_TEXT[num.relation]}`,
     },
     {
       field: "PO / GRN",
@@ -98,7 +98,7 @@ export function matchScore(inv: Pick<Invoice, "po" | "grn" | "irn">, pr: DocReco
       supporting: true,
       detail: inv.po || inv.grn ? `${[inv.po, inv.grn].filter(Boolean).join(", ")} on file (recipient side)` : "Not available",
     },
-    { field: "IRN", pass: Boolean(inv.irn), supporting: true, detail: inv.irn ? inv.irn : "Not available" },
+    { field: "IRN", pass: Boolean(inv.irn || inv.invoiceCopy?.irnPresent), supporting: true, detail: inv.irn ? inv.irn : inv.invoiceCopy?.irnPresent ? "Present on the invoice copy (Invoice OCR, simulated)" : "Not available" },
   ];
 
   const coreOk = checks.filter((c) => !c.supporting && c.field !== "Invoice number").every((c) => c.pass);

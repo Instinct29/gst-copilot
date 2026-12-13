@@ -42,9 +42,9 @@ export function rank(s: SupplierSummary): Ranked {
   const reasons: Reason[] = [];
 
   if (s.rejectOnHighSimilarity > 0)
-    reasons.push({ label: `${s.rejectOnHighSimilarity} Reject recommendation(s) on a high-similarity match`, points: 30 });
+    reasons.push({ label: `${s.rejectOnHighSimilarity} Reject recommendation(s) where every key field matches`, points: 30 });
   if (s.imsAwaiting > 0)
-    reasons.push({ label: `${s.imsAwaiting} IMS record(s) not yet accepted or rejected; ${d14} days to draft GSTR-2B generation (${fmtDate(DEMO.imsCheckpoint)}), when no-action records are deemed accepted`, points: Math.min(25, 10 + s.imsAwaiting * 3) });
+    reasons.push({ label: `${s.imsAwaiting} IMS record(s) not yet accepted or rejected; ${d14} days to draft GSTR-2B generation (${fmtDate(DEMO.imsCheckpoint)}). No-action records in it are deemed accepted; records go in only if the supplier files by the cut-off, otherwise next period`, points: Math.min(25, 10 + s.imsAwaiting * 3) });
   if (s.pendingNotAllowed > 0)
     reasons.push({ label: `Pending not available for ${s.pendingNotAllowed} document(s); decide before GSTR-3B (${fmtDate(DEMO.gstr3bDue)})`, points: 15 });
   if (s.missingIn2B > 0)

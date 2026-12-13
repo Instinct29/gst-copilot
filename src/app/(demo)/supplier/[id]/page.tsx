@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Mail } from "lucide-react";
 import { invoices, tax } from "@/data/invoices";
 import { getSupplier } from "@/data/suppliers";
-import { fmtDate, inr } from "@/data/calendar";
+import { DEMO, fmtDate, inr } from "@/data/calendar";
 import type { IssueType } from "@/data/types";
 import { recommend } from "@/rules/recommend";
 import { useDemo } from "@/state/store";
@@ -14,7 +14,7 @@ import { ExceptionBadge, ItcBadge, RecChip, SourceTag } from "@/components/badge
 const GROUPS: { issue: IssueType; title: string; tone: string }[] = [
   { issue: "invoice_number_mismatch", title: "Invoice-number mismatch: Reject recommended", tone: "border-rose-300" },
   { issue: "credit_note_review", title: "Credit note review: Pending not available", tone: "border-amber-300" },
-  { issue: "ims_checkpoint", title: "Awaiting IMS action before draft GSTR-2B generation (14 Dec)", tone: "border-amber-300" },
+  { issue: "ims_checkpoint", title: "Records match, no IMS action yet (draft GSTR-2B on 14 Dec, if the supplier files by the cut-off)", tone: "border-amber-300" },
   { issue: "reporting_timing", title: "Reporting / timing: supplier hasn't reported yet", tone: "border-slate-300" },
 ];
 
@@ -48,6 +48,11 @@ export default function SupplierPage() {
             </li>
           ))}
         </ul>
+        {!supplier.gstr1FiledPeriods.includes(DEMO.period) && (
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {supplier.name.split(" ")[0]} hasn&apos;t filed its {DEMO.period} GSTR-1. Its saved records go into the {DEMO.period} draft GSTR-2B ({fmtDate(DEMO.imsCheckpoint)}) only if it files by the cut-off; otherwise they move to the next period.
+          </p>
+        )}
         <p className="mt-2 text-xs text-slate-500">A GSTIN-level filing status shows the supplier filed. It does not show that a specific invoice was reported, or that it matches our records.</p>
       </div>
 

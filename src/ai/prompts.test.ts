@@ -4,9 +4,20 @@ import outputs from "./generated/outputs.json";
 
 const p = Object.fromEntries(buildPrompts().map((x) => [x.key, x.user]));
 
-describe("prompts p1.3", () => {
+describe("prompts p1.4", () => {
   it("version is bumped", () => {
-    expect(PROMPT_VERSION).toBe("p1.3");
+    expect(PROMPT_VERSION).toBe("p1.4");
+  });
+  it("p1.4: AI reasons from the invoice copy; Typo A facts carry it and the ITC effects", () => {
+    expect(SYSTEM).toContain("Reason from evidence, do not restate the rules");
+    expect(SYSTEM).toContain("Never ask the supplier to change a number that the invoice copy confirms");
+    expect(SYSTEM).toContain("Never say Reject simply moves the ITC to next month");
+    expect(p.typoA).toContain('"invoiceCopy": {');
+    expect(p.typoA).toContain('"itcEffects": [');
+    expect(p.typoB).not.toContain('"invoiceCopy": {');
+    for (const k of ["typoA", "typoB"]) expect(p[k]).toContain('"goesIntoDraftGstr2bOnlyIfFiledByCutOff": true');
+    expect(p.followUp).not.toContain("INV-2026-0418");
+    expect(p.followUp).toContain("Please tell us which invoice number is correct");
   });
   it("p1.3: supplier-saved wording, Pending keeps ITC out of 2B, Accept isn't final eligibility", () => {
     expect(SYSTEM).toContain("supplier-saved (visible in IMS, GSTR-1 not yet filed)");
@@ -59,22 +70,36 @@ describe("saved outputs match the current prompts", () => {
     const t = JSON.stringify(o.outputs).toLowerCase();
     for (const w of ["same invoice", "are the same", "itc lost", "itc eligible", "stays open", "checkpoint", "itc exposure"]) expect(t).not.toContain(w);
   });
-  it("typo outputs: Pending is the action, keeps ITC out of 2B, and use supplier-saved wording", () => {
+  it("typo outputs: Typo B Pending keeps ITC out of 2B; both use supplier-saved wording", () => {
     const out = o.outputs as Record<string, { implications: string[]; recommendation: string; whatHappened: string }>;
     for (const k of ["typoA", "typoB"]) {
-      expect(out[k].recommendation).toContain("Pending");
-      expect(out[k].implications.join(" ")).toContain("keeps the ITC out of this month's GSTR-2B");
       expect(out[k].whatHappened).toContain("supplier-saved");
       expect(out[k].whatHappened).not.toContain("supplier reported");
     }
+    expect(out.typoB.recommendation).toContain("Pending");
+    expect(out.typoB.implications.join(" ")).toContain("keeps the ITC out of this month's GSTR-2B");
   });
-  it("typo outputs mention correction before filing and the IMS reset", () => {
+  it("Typo A output reasons from the invoice copy and asks nothing of the supplier", () => {
+    const out = o.outputs as Record<string, { implications: string[]; recommendation: string; whatHappened: string }>;
+    expect(out.typoA.whatHappened).toContain("invoice copy");
+    expect(out.typoA.recommendation).toContain("Force Match");
+    expect(out.typoA.recommendation).toContain("no request to the supplier");
+    expect(JSON.stringify(out.typoA)).not.toMatch(/ask(ing)? the supplier to correct|please correct/i);
+  });
+  it("typo outputs: conditional 2B timing and the IMS reset", () => {
     const out = o.outputs as Record<string, { implications: string[] }>;
     for (const k of ["typoA", "typoB"]) {
       const t = out[k].implications.join(" ");
-      expect(t).toContain("before filing");
+      expect(t).toContain("only if they file by the cut-off");
       expect(t).toContain("resets");
     }
-    expect(JSON.stringify(o.outputs)).toContain("before filing your Nov-2026 GSTR-1");
+    expect(out.typoB.implications.join(" ")).toContain("before filing");
+  });
+  it("follow-up email: no Typo A item; Typo B asks which number is right", () => {
+    const body = (o.outputs as { followUp: { body: string } }).followUp.body;
+    expect(body).not.toContain("INV-2026-0418");
+    expect(body).not.toContain("INV/26-27/418");
+    expect(body).toContain("which invoice number is correct");
+    expect(body).toContain("before filing your Nov-2026 GSTR-1");
   });
 });

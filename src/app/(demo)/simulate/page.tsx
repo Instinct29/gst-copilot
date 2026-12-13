@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { PlayCircle, Download, Info, Zap } from "lucide-react";
 import { ai } from "@/ai/outputs";
+import { needsSupplier } from "@/rules/followUp";
 import { invoices } from "@/data/invoices";
 import { DEMO } from "@/data/calendar";
 import { useDemo, type Actor } from "@/state/store";
@@ -21,7 +22,7 @@ export default function SimulatePage() {
 
   /** Demo shortcut: approve the default follow-up (logged as auto-approved), then run the next period. */
   const autoApproveAndSimulate = () => {
-    const ids = list.filter((i) => i.issue !== "ims_checkpoint" && decisions[i.id]?.action !== "execute_reject").map((i) => i.id);
+    const ids = list.filter((i) => needsSupplier(i) && decisions[i.id]?.action !== "execute_reject").map((i) => i.id);
     const draft = ai.generated ? ai.outputs.followUp : { subject: `${DEMO.period} GST records: items to confirm`, body: "Default follow-up (template)." };
     approveEmail(draft.subject, draft.body, ids, { auto: true });
     simulate();

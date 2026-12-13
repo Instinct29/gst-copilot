@@ -41,7 +41,7 @@ export function ItcBadge({ s }: { s: ItcStatus }) {
   );
 }
 export function SourceTag({ s }: { s: Source }) {
-  return <span className="inline-flex items-center whitespace-nowrap rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted">{s}</span>;
+  return <span className="inline-flex max-w-[50%] items-center rounded border border-line bg-surface px-1.5 py-0.5 text-right font-mono text-[10px] text-muted sm:whitespace-nowrap">{s}</span>;
 }
 export function AiLabel({ text = "AI-drafted · needs accountant approval" }: { text?: string }) {
   return (

@@ -57,10 +57,11 @@ So an invoice that is very likely the same transaction with an invoice-number ty
   - 1 awaiting IMS action near the 14th checkpoint
   - 1 credit note needing review: it was already kept Pending in the Oct-2026 period, so Pending is no longer available for Nov-2026 → must Accept or Reject before GSTR-3B (ITC reduction on Accept is shown as a note only)
   - The two typos cover BOTH rows of Masters India's table: Typo A existing status "Probable Match" → Reject (format difference INV/26-27/418 vs INV-2026-0418, high similarity); Typo B existing status "Invoice Number Mismatch" → Reject (transposed digits INV-2026-0672 in our register vs INV-2026-0627 supplier-reported, medium similarity; 0418/0481 was not used because it would give Typo B the same number as Typo A).
+  - Typo A (from p1.4 / rules v1.4): the invoice copy (Invoice OCR, simulated) shows INV/26-27/418 with an IRN, so the supplier's number is the legal one and our ERP reformatted ours → Accept in IMS + fix our purchase register (Force Match); no request to the supplier. Typo B: no invoice copy → Pending with a remark asking which number is correct. Where the supplier has not filed GSTR-1 for the period, a record reaches the draft GSTR-2B only if filed by the cut-off; otherwise next period.
 - Hero flow (6 steps): existing system recommends Reject → Copilot investigates → shows evidence + uncertainty → explains financial/compliance implications → accountant reviews & approves next action → correction tracked and verified next cycle.
 
 **KPIs / OKRs:**
-- North Star: wrongful rejections prevented; verified eligible ITC recovered (incremental).
+- North Star: % of IMS exceptions decided before draft GSTR-2B with evidence attached. Value metric: ITC delayed by avoidable Pending/Reject (₹, should fall).
 - Guardrails: false acceptance rate; human override rate.
 - Efficiency: time to resolution; % IMS records actioned before the 14th.
 - Recommendation precision measured via accountant review + sampled audits (acceptance rate alone ≠ accuracy).

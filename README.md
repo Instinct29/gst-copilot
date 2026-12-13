@@ -2,17 +2,17 @@
 
 **From status-based rules to evidence-based resolution.**
 
-A working prototype built for the Associate Product Manager take-home at Masters India. It is an AI resolution layer on top of existing GST reconciliation and IMS automation. All company, supplier and invoice data is fictional.
+A working prototype built for the Associate Product Manager take-home at Masters India. It is an AI resolution layer on top of existing GST reconciliation and IMS automation, for an enterprise AP / GST team handling many suppliers across several GSTINs. Masters India already has Force Match, tolerances and auto-accept rules; the Copilot makes the review queue that remains evidence-based and deadline-aware instead of one invoice at a time. All company, supplier and invoice data is fictional.
 
 ## The problem
 
-Based on public documentation, IMS action recommendations are driven by reconciliation *status*: "Probable Match" and "Invoice Number Mismatch" both map to a recommended **Reject**. So an invoice that very likely matches, apart from a formatting difference or a typo in its number, gets a Reject recommendation. Rejecting notifies the supplier and can delay ITC. Doing nothing is not neutral either: records with no action are deemed accepted at draft GSTR-2B generation on the 14th.
+Based on public documentation, IMS action recommendations are driven by reconciliation *status*: "Probable Match" and "Invoice Number Mismatch" both map to a recommended **Reject**. So an invoice that very likely matches, apart from a formatting difference or a typo in its number, gets a Reject recommendation. Rejecting notifies the supplier and can delay ITC. Doing nothing is not neutral either: records in the draft GSTR-2B with no action are deemed accepted when it is generated. A supplier's records reach the draft GSTR-2B only if the supplier files GSTR-1 by the cut-off; otherwise they move to the next period.
 
 The Copilot improves the recommendation **before the accountant acts**:
 
-1. **Evidence-based investigation:** rules compare the purchase register, IMS and supplier-reported data, and every evidence line shows its source. The AI explains what happened, the uncertainty and the implications.
+1. **Evidence-based investigation:** rules compare the purchase register, IMS, supplier-saved data and the invoice copy (Invoice OCR, simulated), field by field, and every evidence line shows its source. The AI reasons from that evidence: what happened, the uncertainty, and the ITC effect of each IMS option.
 2. **Deadline-aware action queue:** ranked by draft GSTR-2B generation, the GSTR-3B due date, Pending rules and potential ITC, with the reasons shown.
-3. **Verified resolution:** one consolidated supplier follow-up, accountant approval, and closure only when the next return period confirms it.
+3. **Verified resolution:** a fix in our own books where the evidence supports it, a consolidated supplier follow-up only where the supplier must act, accountant approval, and closure only when the next return period confirms it.
 
 Safety: deterministic rules establish the facts, the LLM only explains and drafts, and the accountant approves every action. The AI never decides ITC eligibility and never says two invoices are "the same". Exception status and ITC status are kept separate.
 
@@ -36,11 +36,11 @@ The demo clock is fixed: today 12 Dec 2026, period Nov-2026, draft GSTR-2B gener
 1. **About** (`/`): the problem and the public status-based recommendation table. Click **Start demo**.
 2. **Action queue:** 40 exceptions out of 500 invoices. Kaveri Packaging ranks first; expand "Why ranked here".
 3. **Supplier drill-down:** 12 exceptions grouped by issue, each with an Exception badge and an ITC badge.
-4. **Investigation, Typo A** (`INV-2026-0418` vs `INV/26-27/418`): the existing system recommends Reject, the Copilot recommends verifying instead. It shows rules-computed similarity, evidence with sources, the uncertainty, and the deemed-acceptance timing. Click **Verify with supplier**.
-   - Also see Typo B (transposed digits, Pending with a remark) and the credit note (Pending not available: it was already Pending in Oct-2026).
-5. **Follow-up:** review, edit, then **Approve & send** the consolidated supplier email.
+4. **Investigation, Typo A** (`INV-2026-0418` vs `INV/26-27/418`): the existing system recommends Reject. The invoice copy (OCR, simulated) shows `INV/26-27/418` with an IRN, so the supplier's number is the legal one and our ERP reformatted ours. The Copilot recommends **Accept in IMS + fix our purchase register (Force Match)**, with no request to the supplier, and shows the ITC effect of each option (Accept keeps ₹18,000 in Nov ITC; Pending defers it; Reject removes it from 2B until the supplier re-reports). Click **Accept in IMS + fix our register**.
+   - Also see Typo B (transposed digits, no invoice copy: Pending with a remark asking which number is correct) and the credit note (Pending not available: it was already Pending in Oct-2026).
+5. **Follow-up:** review, edit, then **Approve & simulate sending** the consolidated supplier email (late invoices, Typo B, credit note; Typo A is not in it).
 6. **Next period & audit:** **Simulate next return period**. Exceptions resolve only after reconciliation confirms them, the ITC status moves to *Eligibility review* (never straight to Eligible), and the full audit trail is shown.
-7. **OKR dashboard:** illustrative pilot metrics and guardrails.
+7. **OKR dashboard:** illustrative pilot targets. North Star: % of IMS exceptions decided before draft GSTR-2B with evidence attached. Value metric: ITC delayed by avoidable Pending/Reject (should fall).
 
 ## Project docs
 
@@ -52,7 +52,7 @@ The demo clock is fixed: today 12 Dec 2026, period Nov-2026, draft GSTR-2B gener
 
 ## Structure
 
-- `src/rules/`: deterministic rules (similarity, Pending availability, priority, recommendations) with tests
+- `src/rules/`: deterministic rules (field-by-field checks, Pending availability, priority, recommendations, who needs a supplier follow-up) with tests
 - `src/ai/`: prompts, the generated outputs, and a test that the outputs match the current prompts
 - `src/state/store.ts`: demo state, decisions, audit trail and next-period simulation
 - `src/app/`: Next.js App Router screens

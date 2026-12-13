@@ -58,13 +58,15 @@ export default function About() {
         <div>
           <h2 className="text-lg font-semibold">The problem</h2>
           <p className="mt-2 text-slate-700">
-            Based on public documentation, IMS action recommendations are driven by reconciliation <i>status</i>. An invoice
-            that very likely matches, apart from a formatting difference in its number, still gets a recommended <b>Reject</b>.
-            Rejecting can delay ITC and notifies the supplier.
+            For an enterprise AP / GST team handling many suppliers across several GSTINs. Masters India already has
+            <b> Force Match</b>, tolerances and auto-accept rules. What reaches the review queue is the hard part: based on public
+            documentation, IMS action recommendations there are driven by reconciliation <i>status</i>, so an invoice whose number
+            differs only in format still gets a recommended <b>Reject</b>, reviewed one invoice at a time.
           </p>
           <p className="mt-3 text-slate-700">
-            The Copilot improves the recommendation <b>before the accountant executes it</b>. It investigates the evidence, ranks the
-            work by real deadlines, and follows each exception until the next return period verifies it.
+            The Copilot makes that queue <b>evidence-based and deadline-aware</b>. It reads the evidence (for example the invoice
+            copy), recommends the IMS action and any fix in our own books, shows the ITC effect of each option, and ranks the work by
+            the GSTR-2B and GSTR-3B dates. A supplier email is part of the loop when the evidence needs the supplier, not the headline.
           </p>
           <p className="mt-3 text-sm text-slate-500">These gaps are hypotheses to validate with users, not claims about product behaviour.</p>
         </div>

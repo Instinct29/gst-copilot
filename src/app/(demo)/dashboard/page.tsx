@@ -3,20 +3,20 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 
 // Illustrative pilot targets only: there is no real usage data. Shape of a pilot dashboard.
 const TREND = [
-  { p: "Month 1", prevented: 0, precision: null, beforeDraft2b: 52 },
-  { p: "Month 2", prevented: 0, precision: null, beforeDraft2b: 55 },
-  { p: "Month 3", prevented: 6, precision: 81, beforeDraft2b: 63 },
-  { p: "Month 4", prevented: 11, precision: 85, beforeDraft2b: 71 },
-  { p: "Month 5", prevented: 14, precision: 88, beforeDraft2b: 78 },
-  { p: "Month 6", prevented: 17, precision: 90, beforeDraft2b: 84 },
+  { p: "Month 1", decided: 40, precision: null, delayed: 100 },
+  { p: "Month 2", decided: 48, precision: null, delayed: 92 },
+  { p: "Month 3", decided: 60, precision: 81, delayed: 74 },
+  { p: "Month 4", decided: 70, precision: 85, delayed: 58 },
+  { p: "Month 5", decided: 78, precision: 88, delayed: 46 },
+  { p: "Month 6", decided: 85, precision: 90, delayed: 38 },
 ];
 
 const OKRS: { o: string; krs: [string, string, string?][] }[] = [
   {
-    o: "North Star: prevent wrongful rejections and recover verified ITC",
+    o: "North Star: decide IMS exceptions on evidence, before the deadline",
     krs: [
-      ["Wrongful rejections prevented / month", "≥ 15"],
-      ["Verified eligible ITC recovered (incremental)", "₹5L / quarter"],
+      ["% of IMS exceptions decided before draft GSTR-2B with evidence attached", "≥ 85%", "Decided = Accept, Reject or Pending recorded with at least one evidence line (invoice copy, PO/GRN, supplier reply)."],
+      ["Value: ITC delayed by avoidable Pending/Reject (₹, should fall)", "−60% vs baseline", "Avoidable = the record was later accepted unchanged, so the delay bought nothing."],
     ],
   },
   {
@@ -30,7 +30,7 @@ const OKRS: { o: string; krs: [string, string, string?][] }[] = [
     o: "Efficiency: resolve faster, before deadlines",
     krs: [
       ["Median time to resolution", "≤ 7 days"],
-      ["IMS records actioned before draft GSTR-2B generation", "≥ 90%"],
+      ["Wrongful Rejects avoided (Reject recommended, evidence showed a match)", "Tracked, no target"],
     ],
   },
 ];
@@ -66,21 +66,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card">
-          <div className="h-section mb-2">Illustrative target trajectory: wrongful rejections prevented per month</div>
-          <div className="h-56">
-            <ResponsiveContainer>
-              <LineChart data={TREND}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="p" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip />
-                <Line type="monotone" dataKey="prevented" name="Target: prevented / month" stroke="#0c75ff" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-        <div className="card">
-          <div className="h-section mb-2">Illustrative target trajectory: recommendation precision and IMS records actioned before draft GSTR-2B generation (%)</div>
+          <div className="h-section mb-2">Illustrative target trajectory: North Star, % of IMS exceptions decided before draft GSTR-2B with evidence attached</div>
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={TREND}>
@@ -89,8 +75,22 @@ export default function Dashboard() {
                 <YAxis fontSize={12} domain={[0, 100]} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line type="monotone" dataKey="precision" name="Target: precision (review + audit)" stroke="#0d9488" strokeWidth={2} />
-                <Line type="monotone" dataKey="beforeDraft2b" name="Target: actioned before draft GSTR-2B" stroke="#ffa653" strokeWidth={2} />
+                <Line type="monotone" dataKey="decided" name="Target: decided with evidence (%)" stroke="#0c75ff" strokeWidth={2} />
+                <Line type="monotone" dataKey="precision" name="Target: precision (review + audit, %)" stroke="#0d9488" strokeWidth={2} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="card">
+          <div className="h-section mb-2">Illustrative target trajectory: ITC delayed by avoidable Pending/Reject (index, baseline = 100; should fall)</div>
+          <div className="h-56">
+            <ResponsiveContainer>
+              <LineChart data={TREND}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="p" fontSize={12} />
+                <YAxis fontSize={12} domain={[0, 100]} />
+                <Tooltip />
+                <Line type="monotone" dataKey="delayed" name="Target: avoidable ITC delay (index)" stroke="#ffa653" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -98,7 +98,7 @@ export default function Dashboard() {
       </div>
 
       <p className="text-xs text-slate-500">
-        Precision is measured by accountant review plus sampled audits. A high acceptance rate alone does not prove the recommendations are accurate.
+        Precision is measured by accountant review plus sampled audits. A high acceptance rate alone does not prove the recommendations are accurate. ITC delayed is shown as an index because the rupee baseline depends on the pilot customer.
       </p>
     </div>
   );

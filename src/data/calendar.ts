@@ -8,7 +8,7 @@ export const DEMO = {
   gstr3bDue: "2026-12-20",
   /** Section 16(4): 30 Nov after the FY end, or annual return date if earlier. FY 2026-27. */
   sec164Limit: "2027-11-30",
-  rulesVersion: "rules v1.3",
+  rulesVersion: "rules v1.4",
   company: { name: "Acme Industries Pvt Ltd (fictional)", gstin: "09AABCA1234D1Z9" },
   totals: { invoices: 500, exceptions: 40 },
 } as const;

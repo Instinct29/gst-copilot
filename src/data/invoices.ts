@@ -57,10 +57,12 @@ export const invoices: Invoice[] = [
     existingRec: "Reject",
     po: "PO-7781",
     grn: "GRN-5512",
+    // Simulated Invoice OCR of the supplier's invoice copy: the supplier's number is the legal one.
+    invoiceCopy: { invoiceNo: "INV/26-27/418", irnPresent: true },
     exceptionStatus: "Open",
     itcStatus: "Eligibility review",
     nextPeriod: {
-      outcome: "Purchase register number aligned to supplier's legal number INV/26-27/418 after supplier confirmation; next reconciliation shows Match",
+      outcome: "Purchase register corrected to the supplier's legal number INV/26-27/418 (Force Match in our books); next reconciliation shows Match",
       correctedPr: { invoiceNo: "INV/26-27/418" },
     },
   },

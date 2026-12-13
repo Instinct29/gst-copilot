@@ -14,7 +14,7 @@ export interface AuditEntry {
   text: string;
   detail?: string;
 }
-export type DecisionAction = "verify" | "execute_reject" | "accept" | "reject" | "different_invoice" | "pending_remark";
+export type DecisionAction = "verify" | "accept_fix_register" | "execute_reject" | "accept" | "reject" | "different_invoice" | "pending_remark";
 export interface Decision {
   action: DecisionAction;
   note: string;
@@ -40,6 +40,7 @@ interface State {
 
 const DECISION_TEXT: Record<DecisionAction, string> = {
   verify: "Chose: verify with supplier (Reject not executed)",
+  accept_fix_register: "Chose: Accept in IMS (Reject not executed); purchase register fix recommended (Force Match in our books). No request to the supplier",
   pending_remark: "Chose: mark Pending in IMS with remark asking supplier to confirm the number (remark visible to supplier)",
   execute_reject: "Chose: execute Reject anyway",
   accept: "Chose: Accept",
@@ -58,7 +59,7 @@ function seed() {
       const s = invoices.find((i) => i.id === id)!.reconStatus;
       return { at: "12 Dec 2026 09:00", actor: "Rules" as const, invoiceId: id, text: `Existing IMS recommendation: Reject (${s} → Reject)` };
     }),
-    { at: "12 Dec 2026 09:01", actor: "Rules", text: `Copilot evidence and similarity computed (${DEMO.rulesVersion})` },
+    { at: "12 Dec 2026 09:01", actor: "Rules", text: `Copilot evidence and field checks computed (${DEMO.rulesVersion})` },
     { at: "12 Dec 2026 09:01", actor: "AI", text: "Explanations and supplier draft attached", detail: aiTag },
   ];
   return {
@@ -90,7 +91,7 @@ export const useDemo = create<State>()(
     set((s) => {
       const cur = s.status[invoiceId];
       let exception: ExceptionStatus = "Investigated";
-      if (d.action === "accept") exception = "Matched";
+      if (d.action === "accept" || d.action === "accept_fix_register") exception = "Matched";
       return {
         decisions: { ...s.decisions, [invoiceId]: d },
         status: { ...s.status, [invoiceId]: { ...cur, exception } },
@@ -129,6 +130,12 @@ export const useDemo = create<State>()(
       let lateResolved = 0;
       let carried = 0;
       for (const inv of invoices) {
+        // Accepted + register fix: closes when the next reconciliation confirms the corrected register.
+        if (status[inv.id].exception === "Matched" && s.decisions[inv.id]?.action === "accept_fix_register" && inv.nextPeriod?.correctedPr) {
+          status[inv.id] = { exception: "Resolved", itc: "Eligibility review" };
+          audit.push({ at: "Dec-2026 cycle", actor: "System", invoiceId: inv.id, text: "Purchase register fix confirmed: next reconciliation shows Match → exception Resolved; ITC status: Eligibility review (not auto-Eligible)", detail: inv.nextPeriod.outcome });
+          continue;
+        }
         if (status[inv.id].exception !== "Awaiting supplier" || !inv.nextPeriod) continue;
         const ok = inv.nextPeriod.reportedAfter !== null || inv.nextPeriod.correctedPr;
         if (!ok) {
@@ -155,7 +162,7 @@ export const useDemo = create<State>()(
     }),
     {
       name: "gst-copilot-demo",
-      version: 2, // v2: Typo A primary action changed to Pending; older saved decisions are discarded
+      version: 3, // v2: Typo A primary action changed to Pending; older saved decisions are discarded
       storage: createJSONStorage(() => sessionStorage),
       // Saved state from an older version starts the demo fresh.
       migrate: () => seed() as unknown as State,

@@ -17,7 +17,8 @@ export type Source =
   | "Supplier-saved (visible in IMS, GSTR-1 not yet filed)"
   | "Filing-status API"
   | "PO/GRN"
-  | "Reconciliation";
+  | "Reconciliation"
+  | "Invoice OCR";
 
 /** A tax document as it appears in one source. */
 export interface DocRecord {
@@ -48,6 +49,8 @@ export interface Invoice {
   po?: string; // where available
   grn?: string; // where available
   irn?: string; // where available
+  /** The invoice document itself, read by Invoice OCR (simulated in the demo). */
+  invoiceCopy?: { invoiceNo: string; irnPresent: boolean };
   exceptionStatus: ExceptionStatus;
   itcStatus: ItcStatus;
   /** Used only by the next-period simulation. */

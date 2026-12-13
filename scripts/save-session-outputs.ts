@@ -2,6 +2,9 @@
  * Saves AI outputs that were generated in a Claude Code session (no API call, no cost).
  * The responses below were written by Claude (claude-opus-5-5) in that session, answering
  * the exact prompts from src/ai/prompts.ts, which are embedded verbatim from buildPrompts().
+ * p1.4: the AI reasons from the invoice copy (Invoice OCR, simulated): Typo A becomes Accept + fix our register (Force Match),
+ *       with no request to the supplier; GSTR-2B timing is conditional on the supplier filing by the cut-off; the
+ *       follow-up email covers Typo B only for number confirmation.
  * p1.3: Typo A primary action is Pending with a remark (verify is context); Pending keeps ITC out of this month's 2B;
  *       supplier copy is "supplier-saved" while GSTR-1 is not filed; accepting in IMS isn't final eligibility.
  * p1.2: adds that Kaveri's Nov GSTR-1 is not filed, so the supplier can still correct the number and any IMS action resets.
@@ -15,36 +18,36 @@ import { buildPrompts, PROMPT_VERSION, SYSTEM } from "../src/ai/prompts";
 const outputs = {
   typoA: {
     whatHappened:
-      "The supplier-saved record (visible in IMS, GSTR-1 not yet filed) shows invoice INV/26-27/418, while our purchase register records INV-2026-0418. GSTIN, invoice date (10 Nov 2026), taxable value (₹1,00,000) and tax breakup (CGST ₹9,000 + SGST ₹9,000) agree, and the serial 418 appears in both numbers. Reconciliation classified the pair as Probable Match, which the existing rule maps to a recommended Reject.",
+      "The invoice copy, read by OCR (simulated in this demo), shows invoice number INV/26-27/418 with an IRN, which matches the supplier-saved record (visible in IMS, GSTR-1 not yet filed). Our purchase register shows INV-2026-0418, so the difference comes from how our ERP formatted the number, not from the supplier's record; GSTIN, date (10 Nov 2026), taxable value (₹1,00,000) and tax (CGST ₹9,000 + SGST ₹9,000) all agree. Reconciliation classified the pair as Probable Match, which the existing rule maps to a recommended Reject.",
     uncertainty: [
-      "The number format differs, so this is a potential match, not a confirmed one.",
-      "IRN is not available to confirm the link.",
-      "The supplier has not yet confirmed which number is the legal invoice number.",
+      "The invoice copy is read by OCR (simulated here); the accountant should confirm the reading against the image.",
+      "Accepting in IMS is not a final ITC eligibility decision.",
+      "If the supplier edits the saved record before filing, the IMS action resets.",
     ],
     implications: [
-      "Executing Reject would notify the supplier and may delay ₹18,000 of potential ITC.",
-      "Marking Pending with a remark (visible to the supplier) asking them to correct the invoice number keeps the ITC out of this month's GSTR-2B. Taking no action is not neutral: the record would be deemed accepted at draft GSTR-2B generation on 14 Dec 2026.",
-      "The supplier's Nov-2026 GSTR-1 is not filed yet (Filing-status API), so the supplier can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record, and the corrected record can be accepted before GSTR-3B (20 Dec 2026).",
-      "ITC eligibility is reviewed separately by the accountant; a potential match does not establish it.",
+      "Executing Reject would notify the supplier and put ₹18,000 of potential ITC out of GSTR-2B until the supplier reports the record again, for a number the invoice copy shows is already correct.",
+      "Accepting in IMS keeps ₹18,000 in Nov-2026 ITC if the supplier files their Nov-2026 GSTR-1 by the cut-off (otherwise next period); Pending would defer it to a later period. The fix belongs in our purchase register (Force Match), so nothing needs to be asked of the supplier.",
+      "The supplier's Nov-2026 GSTR-1 is not filed yet, so this record goes into the Nov-2026 draft GSTR-2B (14 Dec 2026) only if they file by the cut-off; otherwise it moves to the next period. Any IMS action taken now resets if the supplier changes the record.",
+      "ITC eligibility is reviewed separately by the accountant; accepting in IMS is not a final eligibility decision.",
     ],
     recommendation:
-      "Recommend not executing Reject and instead marking the record Pending in IMS with a remark, visible to the supplier, asking them to correct the invoice number before filing their Nov-2026 GSTR-1; the accountant decides.",
+      "Recommend accepting the record in IMS and correcting our purchase register to INV/26-27/418 by Force Match, after confirming the OCR reading against the invoice image; no request to the supplier is needed, and the accountant decides.",
   },
   typoB: {
     whatHappened:
-      "Our purchase register records INV-2026-0672, while the supplier-saved record (visible in IMS, GSTR-1 not yet filed) shows INV-2026-0627 with a matching GSTIN, date (17 Nov 2026), taxable value (₹50,000) and tax breakup (CGST ₹4,500 + SGST ₹4,500). The two numbers differ by two adjacent digits. Reconciliation classified this as Invoice Number Mismatch, which the existing rule maps to a recommended Reject.",
+      "Our purchase register records INV-2026-0672, while the supplier-saved record (visible in IMS, GSTR-1 not yet filed) shows INV-2026-0627 with a matching GSTIN, date (17 Nov 2026), taxable value (₹50,000) and tax (CGST ₹4,500 + SGST ₹4,500). The two numbers differ by two adjacent digits, and no invoice copy, PO/GRN or IRN is available to show which number is correct. Reconciliation classified this as Invoice Number Mismatch, which the existing rule maps to a recommended Reject.",
     uncertainty: [
       "Transposed digits could be a data-entry error or a separate invoice with an identical value.",
-      "No PO/GRN or IRN is available to link our entry to the supplier's record.",
+      "No invoice copy, PO/GRN or IRN links our entry to the supplier's record.",
     ],
     implications: [
-      "Executing Reject would notify the supplier and may delay ₹9,000 of potential ITC.",
-      "Marking Pending with a remark asking the supplier which invoice number is correct avoids a premature Reject or Accept and keeps the ITC out of this month's GSTR-2B; Pending is allowed for this invoice and the remark is visible to the supplier. Taking no action is not neutral: the record would be deemed accepted at draft GSTR-2B generation on 14 Dec 2026.",
-      "The supplier's Nov-2026 GSTR-1 is not filed yet (Filing-status API), so the supplier can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record, and the corrected record can be accepted before GSTR-3B (20 Dec 2026).",
+      "Executing Reject would notify the supplier and put ₹9,000 of potential ITC out of GSTR-2B until the supplier reports the record again.",
+      "Marking Pending with a remark asking the supplier which invoice number is correct keeps the ITC out of this month's GSTR-2B and defers ₹9,000 to a later period, instead of a premature Accept or Reject; Pending is allowed for this invoice and the remark is visible to the supplier. Accepting now would count ₹9,000 only if both numbers refer to one transaction, which no document confirms.",
+      "The supplier's Nov-2026 GSTR-1 is not filed yet (Filing-status API), so they can still correct the invoice number before filing; any IMS action taken now resets if the supplier changes the record, and the corrected record can be accepted before GSTR-3B (20 Dec 2026). The record goes into the Nov-2026 draft GSTR-2B only if they file by the cut-off; otherwise it moves to the next period.",
       "ITC eligibility is reviewed separately by the accountant; a potential match does not establish it.",
     ],
     recommendation:
-      "Recommend marking this record Pending in IMS with a remark, visible to the supplier, asking them which invoice number is correct; the accountant decides.",
+      "Recommend marking this record Pending in IMS with a remark, visible to the supplier, asking which invoice number is correct; the accountant decides.",
   },
   creditNote: {
     whatHappened:
@@ -78,10 +81,9 @@ While reconciling our Nov-2026 purchase records, we found a few items we would l
    - INV-2026-0462 dated 29 Nov 2026, taxable value ₹29,000
    Could you let us know whether these will be reported, and in which return?
 
-2. Invoice numbers to confirm (saved by you and visible to us in IMS; your Nov-2026 GSTR-1 is not yet filed)
-   - Our record INV-2026-0418 / your saved record INV/26-27/418, dated 10 Nov 2026, taxable value ₹1,00,000
+2. Invoice number to confirm (saved by you and visible to us in IMS; your Nov-2026 GSTR-1 is not yet filed)
    - Our record INV-2026-0672 / your saved record INV-2026-0627, dated 17 Nov 2026, taxable value ₹50,000
-   Please confirm the correct invoice number for each. If the saved number is incorrect, please correct it before filing your Nov-2026 GSTR-1 (amend it in GSTR-1/IFF only if already filed).
+   Please tell us which invoice number is correct. If the saved number is incorrect, please correct it before filing your Nov-2026 GSTR-1 (amend it in GSTR-1/IFF only if already filed).
 
 3. Credit note
    - CRN/26-27/031 dated 24 Oct 2026, taxable value ₹20,000

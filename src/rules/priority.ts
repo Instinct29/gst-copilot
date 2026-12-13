@@ -54,3 +54,13 @@ export function rank(s: SupplierSummary): Ranked {
   reasons.sort((a, b) => b.points - a.points);
   return { summary: s, score: reasons.reduce((t, r) => t + r.points, 0), reasons };
 }
+
+export type PriorityLevel = "High" | "Medium" | "Low";
+
+/**
+ * Plain-language priority shown in the queue. The points stay in "Why ranked here" only, so a
+ * score such as 99 is never read as a 99% chance of anything (user feedback, 13 Dec 2026).
+ */
+export function priorityLevel(score: number): PriorityLevel {
+  return score >= 60 ? "High" : score >= 35 ? "Medium" : "Low";
+}

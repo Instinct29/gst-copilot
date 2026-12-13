@@ -266,6 +266,38 @@ Added the deck and write-up to the repo, served them as proper pages in the app,
 
 **Outcome:** Replaced the deck (new MD5s). Slides are images, and slide 2's description contains both "16 logged prompts" and "Caught 4 GST errors tests missed". Replaced the plain-text routes with static pages rendered by `react-markdown` + `remark-gfm` in a shared `MarkdownDoc`: the About-style header with the affiliation label, the shared footer, a light surface background, a 720px column, and styled headings, lists, links, quotes and code. Tables sit in their own scroll box (min 640px), so PROMPTS.md never widens the page. /writeup has a "Download PDF" button (`window.print()`). The print stylesheet hides the header, footer and button and removes card chrome; PROMPTS.md links to its GitHub source. Browser-checked at 1366px and 375px: headings and bullets render (no raw #), all 3 PROMPTS.md tables scroll in their box, no page overflow, and the print rules are present. 45 tests pass, build OK.
 
+## User feedback round
+
+Four professionals (a CA, an audit consultant, a Big 4 manager and a product manager) reviewed the live prototype on 13 Dec 2026. Their feedback became a /reviews page, a first screen with every deliverable, and fixes to priority, the investigation screen, evidence and pilot measures.
+
+### 23 · Claude Code
+
+> We have to add the real people reviews now. Do you know about it?
+
+**Outcome:** Confirmed the assignment asks to validate with real users, and that the write-up still said "not validated with real accountants". No reviews were in the project, so nothing was written: under the no-fake-research rule, quotes and findings had to come from Manthan. Listed what was needed per reviewer (role, how they saw it, their words, any GST correction) and where it would go.
+
+### 24 · User feedback round
+
+*Drafted with Claude (chat) · checked and sent by Manthan · run in Claude Code + built-in browser*
+
+> Real user feedback came in (4 reviewers). Changes:
+> 1. Homepage (/) top section, on the first screen with no scrolling:
+>    1. Under the title and pitch, a row of buttons for the assignment deliverables: Start demo (primary) · Slide deck (PDF) · Write-up · User reviews · Prompt log · GitHub repo. Same style, wrapping nicely on mobile.
+>    2. A highlighted badge, "Reviewed by 4 professionals: CA, audit, Big 4 manager, product manager →", linking to /reviews.
+>    3. Below that, 1–2 short highlight quotes (one line each, with name and role) and a "Read all reviews →" link.
+>    4. Keep the rest of the About page as it is.
+> 2. New /reviews page, same header, footer and theme. For each reviewer: name, role (firm only where I say), how they saw it (WhatsApp on mobile / Google Meet), what they said (as a quote), what they liked, and what they'd change (labelled "findings from the session (my notes)", not as quotes). Then "What we changed after feedback" and "Roadmap from feedback" (assign to a team member; filters by GSTIN, business unit, supplier and due date; overdue and awaiting-supplier views; enterprise-scale testing). Note at the bottom: "Feedback collected 13 Dec 2026 on a prototype with fictional data; quotes shared with permission." No email addresses. Use exactly this content: *[the full "User Feedback & Product Validation" notes for the four reviewers, with overall learnings and what to improve next; reproduced on /reviews and in `src/data/reviews.ts`, without the email address]*
+> 3. Queue: show priority as "Priority: High (rank 1)" etc.; move the numeric score into "why ranked" only, labelled "rules-based priority points, not a percentage".
+> 4. Investigation page: add a compact 4-step summary at the top: Problem → Evidence → Recommended action → What happens if you take it (ITC effect). Keep the details below.
+> 5. Typo A: add a simulated invoice-copy preview (supplier, GSTIN, number, date, value, tax, IRN) with the fields that match our register highlighted, and each evidence line linking to its source.
+> 6. Dashboard: add "median review time per exception (measured in pilot)", "recommendations accepted / overridden" and "exceptions resolved with evidence".
+> 7. Write-up: replace the "not validated with real users yet" line with a short summary of the 4 reviews and what changed; link /reviews; keep it under 500 words.
+> 8. README: add the deliverable links and /reviews at the top.
+> 9. PROMPTS.md: log this as a user-feedback round.
+> 10. Run tests, build, browser check (homepage first screen at laptop and mobile width, /reviews, investigation), commit, push.
+
+**Outcome:** The review content lives in `src/data/reviews.ts` (no email address; "Ludhinia" corrected to Ludhiana). **Homepage:** under the title, a green badge links to /reviews, a row of six deliverable buttons (two columns on phones) and two one-line quotes that are exact excerpts (CA Anika; Jyoti Tripathi) with "Read all reviews →"; the rest of the About page is unchanged. **/reviews:** shared document header (now with a Reviews link) and footer; per reviewer the name, role, firm where given, LinkedIn, channel, how they saw it, their words as a quote, what they liked, and "What she'd/he'd change · findings from the session (my notes)" as a list; Jyoti's "no GST-practice correction" line; overall learnings; what to improve next; "What we changed after feedback", split honestly into *changed in this round* (priority labels, 4-step summary, invoice-copy preview and source links, pilot measures) and *already in the build when this round started* (no similarity %, one recommendation per invoice, the demo-mode AI label); the roadmap; the requested note. **Queue:** a Priority column with "Priority: High (rank 1)" / Medium / Low (High ≥ 60 points, Medium ≥ 35); the points appear only in "Why ranked here", labelled "Rules-based priority points, not a percentage", with a total. **Investigation:** a 4-step summary (Problem → Evidence → Recommended action → What happens if you take it, the ITC effect of the recommended option) on every investigation page; each evidence line links to a new "Source records (simulated)" card or the invoice copy. **Typo A:** a rendered invoice-copy preview (supplier, buyer, GSTIN, number, date, value, CGST/SGST, total, fictional IRN), 5 of 6 fields highlighted as matching the register and the number showing what the register has. The IRN is display-only, so the AI prompt facts and cached outputs are unchanged. **Dashboard:** a "Pilot measurement" card with median review time per exception, recommendations accepted / overridden, and exceptions resolved with evidence, each "Measured in pilot · no result or target yet". **Write-up:** "Not done yet" replaced by "What real users said" (4 reviewers, what they valued and asked for, what changed, link to /reviews, "early feedback, not proof"); counts now 24 prompts and 50 tests; 495 words. **README:** live link, deliverable links and a /reviews line at the top; demo-flow steps mention the priority label and the 4-step summary. 50 tests pass (2 new for priority levels), build OK. Browser-checked: the homepage first screen fits at 1366×768 and at 375×812 (the last item ends at 695px), /reviews at both widths, Typo A/B, the credit note, the IMS checkpoint, the queue and the dashboard. Every evidence link has a target, and nothing scrolls sideways at 375px.
+
 ## AI generation runs (scripts/generate-ai.ts)
 | Run | Date | Model | Prompts | Output file | Notes |
 |---|---|---|---|---|---|

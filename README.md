@@ -2,6 +2,10 @@
 
 **From status-based rules to evidence-based resolution.**
 
+**Live demo:** https://gst-copilot-tau.vercel.app · [Start demo](https://gst-copilot-tau.vercel.app/queue) · [Slide deck (PDF)](docs/deck.pdf) · [Write-up](docs/writeup.md) · [User reviews](https://gst-copilot-tau.vercel.app/reviews) · [Prompt log](PROMPTS.md) · [GitHub repo](https://github.com/Instinct29/gst-copilot)
+
+**User reviews:** reviewed on 13 Dec 2026 by 4 professionals (a CA, an audit consultant, a Big 4 manager and a product manager). The [/reviews](https://gst-copilot-tau.vercel.app/reviews) page has their quotes, my session notes, what changed and the roadmap.
+
 A working prototype built for the Associate Product Manager take-home at Masters India. It is an AI resolution layer on top of existing GST reconciliation and IMS automation, for an enterprise AP / GST team handling many suppliers across several GSTINs. Masters India already has Force Match, tolerances and auto-accept rules; the Copilot makes the review queue that remains evidence-based and deadline-aware instead of one invoice at a time. All company, supplier and invoice data is fictional.
 
 ## The problem
@@ -34,9 +38,9 @@ The demo clock is fixed: today 12 Dec 2026, period Nov-2026, draft GSTR-2B gener
 ## Demo flow (about 3 minutes)
 
 1. **About** (`/`): the problem and the public status-based recommendation table. Click **Start demo**.
-2. **Action queue:** 40 exceptions out of 500 invoices. Kaveri Packaging ranks first; expand "Why ranked here".
+2. **Action queue:** 40 exceptions out of 500 invoices. Kaveri Packaging is "Priority: High (rank 1)"; expand "Why ranked here" for the rules-based priority points.
 3. **Supplier drill-down:** 12 exceptions grouped by issue, each with an Exception badge and an ITC badge.
-4. **Investigation, Typo A** (`INV-2026-0418` vs `INV/26-27/418`): the existing system recommends Reject. The invoice copy (OCR, simulated) shows `INV/26-27/418` with an IRN, so the supplier's number is the legal one and our ERP reformatted ours. The Copilot recommends **Accept in IMS + fix our purchase register (Force Match)**, with no request to the supplier, and shows the ITC effect of each option (Accept keeps ₹18,000 in Nov ITC; Pending defers it; Reject removes it from 2B until the supplier re-reports). Click **Accept in IMS + fix our register**.
+4. **Investigation, Typo A** (`INV-2026-0418` vs `INV/26-27/418`): a 4-step summary (Problem → Evidence → Recommended action → What happens) opens the page. The existing system recommends Reject. The invoice copy (OCR, simulated, previewed with matching fields highlighted) shows `INV/26-27/418` with an IRN, so the supplier's number is the legal one and our ERP reformatted ours. The Copilot recommends **Accept in IMS + fix our purchase register (Force Match)**, with no request to the supplier, and shows the ITC effect of each option (Accept keeps ₹18,000 in Nov ITC; Pending defers it; Reject removes it from 2B until the supplier re-reports). Click **Accept in IMS + fix our register**.
    - Also see Typo B (transposed digits, no invoice copy: Pending with a remark asking which number is correct) and the credit note (Pending not available: it was already Pending in Oct-2026).
 5. **Follow-up:** review, edit, then **Approve & simulate sending** the consolidated supplier email (late invoices, Typo B, credit note; Typo A is not in it).
 6. **Next period & audit:** **Simulate next return period**. Exceptions resolve only after reconciliation confirms them, the ITC status moves to *Eligibility review* (never straight to Eligible), and the full audit trail is shown.

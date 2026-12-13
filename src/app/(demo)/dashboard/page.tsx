@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 // Illustrative pilot targets only: there is no real usage data. Shape of a pilot dashboard.
@@ -35,6 +36,13 @@ const OKRS: { o: string; krs: [string, string, string?][] }[] = [
   },
 ];
 
+/** Measures asked for in user feedback (13 Dec 2026). No targets yet: these are measured in the pilot. */
+const PILOT_MEASURES: [string, string][] = [
+  ["Median review time per exception", "Timed from opening an exception to the recorded decision, compared with the team's current manual review."],
+  ["Recommendations accepted / overridden", "Share of Copilot recommendations the accountant accepted vs overrode, with the override reason."],
+  ["Exceptions resolved with evidence", "Exceptions closed with at least one evidence line attached and confirmed in the next return period."],
+];
+
 export default function Dashboard() {
   return (
     <div className="space-y-6">
@@ -62,6 +70,23 @@ export default function Dashboard() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm font-semibold">Pilot measurement: actual value, not assumed</div>
+          <Link href="/reviews" className="rounded text-xs font-medium text-brand-700 hover:underline">Added after user feedback →</Link>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {PILOT_MEASURES.map(([k, note]) => (
+            <div key={k} className="rounded-lg border border-line/70 p-3">
+              <div className="text-xs text-slate-500">{k}</div>
+              <div className="mt-1 text-xl font-bold text-muted">Measured in pilot</div>
+              <div className="text-xs text-slate-500">No result or target yet</div>
+              <div className="mt-1 text-[11px] text-muted">{note}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

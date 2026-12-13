@@ -12,6 +12,11 @@ import { ai } from "@/ai/outputs";
 import type { InvestigationAI } from "@/ai/prompts";
 import { useDemo, type DecisionAction } from "@/state/store";
 import { AiLabel, ExceptionBadge, ItcBadge, RecChip, SourceTag } from "@/components/badges";
+import { InvoiceCopyPreview } from "@/components/InvoiceCopyPreview";
+
+/** Where each evidence source is shown, so every evidence line links to its record. */
+const SOURCE_ANCHOR = (s: Source): string =>
+  s === "Invoice OCR" ? "#invoice-copy" : s === "Filing-status API" ? "#src-filing" : s === "Purchase register" ? "#src-register" : s === "PO/GRN" ? "#src-pogrn" : s === "IMS" || s === "Reconciliation" ? "#src-ims" : "#src-supplier";
 
 const AI_KEY: Record<string, "typoA" | "typoB" | "creditNote"> = { [HERO_TYPO_A]: "typoA", [HERO_TYPO_B]: "typoB", [CREDIT_NOTE]: "creditNote" };
 
@@ -40,6 +45,43 @@ export default function InvestigatePage() {
     { text: `Reconciliation status: ${inv.reconStatus} → existing recommendation: ${inv.existingRec}`, source: "Reconciliation" },
     ...(inv.po || inv.grn ? [{ text: `${[inv.po, inv.grn].filter(Boolean).join(" / ")} on file (where available)`, source: "PO/GRN" as Source }] : []),
     { text: supplier.signals[0].label + ": " + supplier.signals[0].value + " (proves filing status only)", source: "Filing-status API" },
+  ];
+
+  const sup = inv.supplierReported;
+  const FIELD_WORD: Record<string, string> = { "Supplier GSTIN": "GSTIN", "Invoice date": "date", "Taxable value": "value", "Tax breakup (IGST/CGST/SGST)": "tax" };
+  const okWords = r.match?.checks.filter((c) => !c.supporting && c.pass && c.field !== "Invoice number").map((c) => FIELD_WORD[c.field] ?? c.field.toLowerCase()) ?? [];
+  const okText = okWords.length > 1 ? `${okWords.slice(0, -1).join(", ")} and ${okWords[okWords.length - 1]}` : okWords.join("");
+  const keyFieldsOk = [okText.charAt(0).toUpperCase() + okText.slice(1)];
+  const problem =
+    inv.issue === "invoice_number_mismatch" && sup
+      ? `Invoice number differs: our register has ${inv.pr.invoiceNo}, the supplier saved ${sup.invoiceNo}. The status rule (${inv.reconStatus}) recommends ${inv.existingRec}.`
+      : inv.issue === "credit_note_review"
+        ? `Credit note ${sup?.invoiceNo ?? ""} is in IMS but not booked in our register. The existing recommendation (${inv.existingRec}) can't be used this period.`
+        : `Records match, but there is no IMS action yet. The existing recommendation is ${inv.existingRec}.`;
+  const evidenceStep = inv.invoiceCopy
+    ? `Invoice copy shows ${inv.invoiceCopy.invoiceNo}${inv.invoiceCopy.irnPresent ? " with an IRN" : ""}. ${keyFieldsOk.join(", ")} match our register.`
+    : r.match
+      ? `${keyFieldsOk.join(", ")} match. ${r.match.relation === "transposition" ? "Two digits are transposed" : "The number differs"}, and no invoice copy is available.`
+      : inv.issue === "credit_note_review"
+        ? `Not in our purchase register. IMS history: kept Pending in ${(inv.pendingHistory ?? []).filter((x) => x !== DEMO.period).join(", ") || "an earlier period"}.`
+        : "Purchase register and supplier record agree field by field.";
+  const recOption = r.code === "accept_fix_register" || r.code === "act_before_checkpoint" ? "Accept" : r.code === "pending_with_remark" ? "Pending" : undefined;
+  const effectLine = recOption && r.itcEffects?.find((e) => e.startsWith(recOption + ":"));
+  const outcome =
+    r.code === "accept_fix_register"
+      ? `${effectLine ?? ""} Our register is corrected to ${inv.invoiceCopy?.invoiceNo} (Force Match); nothing is asked of the supplier.`
+      : r.code === "pending_with_remark"
+        ? `${effectLine ?? ""} The supplier sees the remark and can correct the record before filing.`
+        : r.code === "review_accept_or_reject_before_3b"
+          ? `Accepting may reduce ITC by ${inr(exposure)} (an accountant decision). With no action it is deemed accepted on ${fmtDate(DEMO.imsCheckpoint)}.`
+          : r.code === "act_before_checkpoint"
+            ? `Accept: ${inr(exposure)} counts in ${DEMO.period} ITC if the supplier files by the cut-off. Accepting in IMS is not final ITC eligibility.`
+            : r.detail;
+  const steps: { title: string; body: string; href?: string; tone: string }[] = [
+    { title: "Problem", body: problem, tone: "border-t-rose-300" },
+    { title: "Evidence", body: evidenceStep, href: "#evidence", tone: "border-t-slate-300" },
+    { title: "Recommended action", body: r.headline, tone: "border-t-brand-500" },
+    { title: "What happens if you take it", body: outcome, tone: "border-t-emerald-400" },
   ];
 
   const implications = aiOut?.implications ?? (r.code === "act_before_checkpoint" ? [
@@ -96,6 +138,20 @@ export default function InvestigatePage() {
         <div className="flex flex-wrap gap-2"><ExceptionBadge s={st.exception} /><ItcBadge s={st.itc} /></div>
       </div>
 
+      {/* 4-step summary: the main flow at a glance; details follow below. */}
+      <ol aria-label="Summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className={`card border-t-4 p-4 ${s.tone}`}>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] text-white">{i + 1}</span>
+              {s.title}
+            </div>
+            <p className="mt-2 text-sm leading-snug text-ink/90">{s.body}</p>
+            {s.href && <a href={s.href} className="mt-1 inline-block rounded text-xs font-medium text-brand-700 hover:underline">See all evidence ↓</a>}
+          </li>
+        ))}
+      </ol>
+
       {/* Existing vs Copilot: the hero comparison */}
       <div className="grid items-stretch gap-4 md:grid-cols-5">
         <div className="card flex flex-col bg-surface md:col-span-2">
@@ -119,17 +175,24 @@ export default function InvestigatePage() {
             {!aiOut && AI_KEY[inv.id] && <p className="mt-2 text-xs text-amber-700">AI explanation not generated yet (run <code>npm run generate:ai</code>). Showing the rules engine&apos;s text.</p>}
           </div>
 
-          <div className="card">
+          <div id="evidence" className="card scroll-mt-28">
             <div className="h-section mb-2">Evidence</div>
             <ul className="space-y-2">
               {evidence.map((e) => (
-                <li key={e.text} className="flex items-start justify-between gap-3 text-sm">
-                  <span className="font-mono text-xs leading-5">{e.text}</span>
-                  <SourceTag s={e.source} />
+                <li key={e.text}>
+                  <a href={SOURCE_ANCHOR(e.source)} className="-mx-1 flex items-start justify-between gap-3 rounded px-1 py-0.5 text-sm hover:bg-brand-50" title={`Go to the ${e.source} record`}>
+                    <span className="font-mono text-xs leading-5">{e.text}</span>
+                    <SourceTag s={e.source} />
+                  </a>
                 </li>
               ))}
             </ul>
+            <p className="mt-2 text-xs text-muted">Each line links to the source record it came from.</p>
           </div>
+
+          {r.code === "accept_fix_register" && inv.invoiceCopy && sup && (
+            <InvoiceCopyPreview supplierName={supplier.name} doc={sup} copyNo={inv.invoiceCopy.invoiceNo} irnPresent={inv.invoiceCopy.irnPresent} register={inv.pr} />
+          )}
 
           {r.match && (
             <div className="card">
@@ -151,6 +214,36 @@ export default function InvestigatePage() {
               <p className="mt-2 text-xs text-slate-500">Computed by {DEMO.rulesVersion}. A potential match, not confirmation that these are the same invoice.</p>
             </div>
           )}
+
+          <div className="card">
+            <div className="h-section mb-2">Source records (simulated)</div>
+            <dl className="space-y-2 text-sm">
+              <div id="src-register" className="scroll-mt-28 rounded-lg border border-line p-2.5">
+                <dt className="flex justify-between gap-2"><span className="font-medium">Our purchase register</span><SourceTag s="Purchase register" /></dt>
+                <dd className="mt-1 font-mono text-xs text-muted">{inv.issue === "credit_note_review" ? "No matching credit note booked" : docLine(inv.pr)}</dd>
+              </div>
+              {sup && (
+                <div id="src-supplier" className="scroll-mt-28 rounded-lg border border-line p-2.5">
+                  <dt className="flex justify-between gap-2"><span className="font-medium">Supplier&apos;s record</span><SourceTag s={supplierRecordSource(inv.supplierId, sup.date)} /></dt>
+                  <dd className="mt-1 font-mono text-xs text-muted">GSTIN {sup.gstin} · {docLine(sup)}</dd>
+                </div>
+              )}
+              <div id="src-ims" className="scroll-mt-28 rounded-lg border border-line p-2.5">
+                <dt className="flex justify-between gap-2"><span className="font-medium">IMS and reconciliation</span><SourceTag s="IMS" /></dt>
+                <dd className="mt-1 text-xs text-muted">IMS action: {inv.imsAction}{inv.pendingHistory?.length ? ` · kept Pending in ${inv.pendingHistory.join(", ")}` : ""} · reconciliation status {inv.reconStatus} → {inv.existingRec}. <Link href="/#sources" className="text-brand-700 underline">Public status table</Link></dd>
+              </div>
+              {(inv.po || inv.grn) && (
+                <div id="src-pogrn" className="scroll-mt-28 rounded-lg border border-line p-2.5">
+                  <dt className="flex justify-between gap-2"><span className="font-medium">Purchase order / goods receipt</span><SourceTag s="PO/GRN" /></dt>
+                  <dd className="mt-1 font-mono text-xs text-muted">{[inv.po, inv.grn].filter(Boolean).join(" · ")}</dd>
+                </div>
+              )}
+              <div id="src-filing" className="scroll-mt-28 rounded-lg border border-line p-2.5">
+                <dt className="flex justify-between gap-2"><span className="font-medium">Supplier filing status</span><SourceTag s="Filing-status API" /></dt>
+                <dd className="mt-1 text-xs text-muted">{supplier.signals.map((x) => `${x.label}: ${x.value}`).join(" · ")}. Proves filing status only. <Link href={`/supplier/${supplier.id}`} className="text-brand-700 underline">Supplier page</Link></dd>
+              </div>
+            </dl>
+          </div>
         </div>
 
         <div className="min-w-0 space-y-5 lg:col-span-2">

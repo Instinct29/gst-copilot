@@ -17,6 +17,9 @@ export function SiteFooter() {
           <a href={LINKS.prompts} target="_blank" rel="noreferrer" className="rounded hover:text-brand-700 hover:underline">
             PROMPTS.md
           </a>
+          <Link href={LINKS.reviews} className="rounded hover:text-brand-700 hover:underline">
+            User reviews
+          </Link>
           <Link href="/#sources" className="rounded hover:text-brand-700 hover:underline">
             Sources
           </Link>

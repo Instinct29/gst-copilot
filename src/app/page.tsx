@@ -1,7 +1,16 @@
 import Link from "next/link";
-import { ArrowRight, FileText, Presentation, Code2, ScrollText } from "lucide-react";
+import { ArrowRight, FileText, Presentation, Code2, ScrollText, BadgeCheck, Play, MessageSquareQuote } from "lucide-react";
 import { LINKS } from "@/data/links";
+import { HIGHLIGHTS, REVIEW_BADGE, REVIEWS } from "@/data/reviews";
 import { SiteFooter, AFFILIATION } from "@/components/SiteFooter";
+
+const DELIVERABLES: { href: string; label: string; icon: typeof FileText; external?: boolean }[] = [
+  { href: LINKS.deck, label: "Slide deck (PDF)", icon: Presentation, external: true },
+  { href: LINKS.writeup, label: "Write-up", icon: FileText },
+  { href: LINKS.reviews, label: "User reviews", icon: MessageSquareQuote },
+  { href: LINKS.prompts, label: "Prompt log", icon: ScrollText },
+  { href: LINKS.repo, label: "GitHub repo", icon: Code2, external: true },
+];
 
 // Links from SOURCES.md.
 const SOURCES = {
@@ -49,10 +58,47 @@ export default function About() {
     <div className="border-b border-line bg-white">
       <div className="mx-auto max-w-4xl px-4 py-2 text-[11px] text-muted sm:px-6">{AFFILIATION}</div>
     </div>
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <p className="h-section">Associate Product Manager assignment · Masters India</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">GST Exception Resolution <span className="text-brand-600">Copilot</span></h1>
-      <p className="mt-3 text-xl text-muted">From status-based rules to evidence-based resolution.</p>
+      <p className="mt-2 text-lg text-muted sm:text-xl">From status-based rules to evidence-based resolution.</p>
+
+      {/* First screen: the assignment deliverables, the review badge and two review highlights. */}
+      <Link
+        href={LINKS.reviews}
+        className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-800 hover:border-emerald-400"
+      >
+        <BadgeCheck size={16} className="shrink-0 text-emerald-600" />
+        <span>{REVIEW_BADGE} →</span>
+      </Link>
+
+      <nav aria-label="Assignment deliverables" className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <Link href="/queue" className="btn-primary justify-center">
+          <Play size={15} /> Start demo
+        </Link>
+        {DELIVERABLES.map(({ href, label, icon: Icon, external }) => (
+          <a key={label} href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} className="btn-secondary justify-center">
+            <Icon size={15} className="text-brand-600" /> {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
+        {HIGHLIGHTS.map((h) => {
+          const r = REVIEWS.find((x) => x.id === h.reviewId)!;
+          return (
+            <figure key={h.reviewId} className="rounded-lg border-l-4 border-brand-400 bg-white px-3 py-2 shadow-sm">
+              <blockquote className="text-sm text-ink/90">&ldquo;{h.text}&rdquo;</blockquote>
+              <figcaption className="mt-0.5 text-xs text-muted">
+                {r.name}, {r.role}{r.firm ? `, ${r.firm}` : ""}
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+      <Link href={LINKS.reviews} className="mt-2 inline-block rounded text-sm font-medium text-brand-700 hover:underline">
+        Read all reviews →
+      </Link>
 
       <section className="mt-10 grid gap-6 md:grid-cols-2">
         <div>

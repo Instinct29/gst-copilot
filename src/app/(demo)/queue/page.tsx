@@ -5,7 +5,13 @@ import { ChevronDown, ChevronRight, AlertTriangle } from "lucide-react";
 import { DEMO, daysBetween, fmtDate, inr } from "@/data/calendar";
 import { invoices } from "@/data/invoices";
 import { suppliers, otherSupplierSummaries, HERO_SUPPLIER_ID } from "@/data/suppliers";
-import { rank, summarise } from "@/rules/priority";
+import { priorityLevel, rank, summarise, type PriorityLevel } from "@/rules/priority";
+
+const LEVEL_STYLE: Record<PriorityLevel, string> = {
+  High: "bg-rose-50 text-rose-800 ring-rose-200",
+  Medium: "bg-amber-50 text-amber-800 ring-amber-200",
+  Low: "bg-slate-100 text-slate-700 ring-slate-200",
+};
 
 function Kpi({ label, value, sub, warn }: { label: string; value: string; sub?: string; warn?: boolean }) {
   return (
@@ -59,11 +65,10 @@ export default function QueuePage() {
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-surface text-left text-xs text-slate-500">
             <tr>
-              <th className="px-4 py-2">#</th>
               <th className="px-4 py-2">Supplier</th>
               <th className="px-4 py-2">Exceptions</th>
               <th className="px-4 py-2">Exposure</th>
-              <th className="px-4 py-2">Score</th>
+              <th className="px-4 py-2">Priority</th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
@@ -74,7 +79,6 @@ export default function QueuePage() {
               const isHero = s.supplierId === HERO_SUPPLIER_ID;
               return (
                 <tr key={s.supplierId} className="border-t border-line/70 align-top">
-                  <td className="px-4 py-3 font-semibold text-slate-500">{ranked.indexOf(r) + 1}</td>
                   <td className="px-4 py-3">
                     <button onClick={() => setOpen(isOpen ? null : s.supplierId)} className="flex items-center gap-1 text-left font-medium">
                       {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {s.name}
@@ -86,7 +90,8 @@ export default function QueuePage() {
                     </div>
                     {isOpen && (
                       <div className="ml-5 mt-3 rounded-lg border border-brand-100 bg-brand-50/50 p-3">
-                        <div className="h-section mb-1 text-brand-700">Why ranked here (rules-computed)</div>
+                        <div className="h-section mb-1 text-brand-700">Why ranked here</div>
+                        <p className="mb-2 text-[11px] text-muted">Rules-based priority points, not a percentage.</p>
                         <ul className="space-y-1">
                           {r.reasons.map((x) => (
                             <li key={x.label} className="flex justify-between gap-4 text-xs">
@@ -94,13 +99,21 @@ export default function QueuePage() {
                               <span className="font-mono text-slate-500">+{x.points}</span>
                             </li>
                           ))}
+                          <li className="flex justify-between gap-4 border-t border-brand-100 pt-1 text-xs font-semibold">
+                            <span>Total priority points</span>
+                            <span className="font-mono">{r.score}</span>
+                          </li>
                         </ul>
                       </div>
                     )}
                   </td>
                   <td className="px-4 py-3">{s.exceptions}</td>
                   <td className="px-4 py-3">{inr(s.exposure)}</td>
-                  <td className="px-4 py-3 font-mono">{r.score}</td>
+                  <td className="px-4 py-3">
+                    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${LEVEL_STYLE[priorityLevel(r.score)]}`}>
+                      Priority: {priorityLevel(r.score)} (rank {ranked.indexOf(r) + 1})
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-right">
                     {isHero ? (
                       <Link href={`/supplier/${s.supplierId}`} className="btn-primary">Open</Link>

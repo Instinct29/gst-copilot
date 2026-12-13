@@ -9,4 +9,6 @@ export const LINKS = {
   repo: "https://github.com/Instinct29/gst-copilot",
   /** The repo's PROMPTS.md, rendered by src/app/PROMPTS.md/page.tsx. */
   prompts: "/PROMPTS.md",
+  /** Real user feedback, src/app/reviews/page.tsx. */
+  reviews: "/reviews",
 };

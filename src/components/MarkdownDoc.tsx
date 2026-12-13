@@ -62,22 +62,30 @@ const wideComponents: Components = {
   td: (p) => <td className="border-b border-line/70 px-3 py-2.5 align-top leading-6 text-ink/85 [overflow-wrap:anywhere]" {...p} />,
 };
 
+/** Header shared by the document pages (write-up, prompt log, reviews). */
+export function DocHeader({ shell = "max-w-4xl" }: { shell?: string }) {
+  return (
+    <header className="border-b border-line bg-white print:hidden">
+      <div className={`mx-auto flex ${shell} flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6`}>
+        <Link href="/" className="rounded font-display text-sm font-semibold text-ink">
+          GST Exception Resolution <span className="text-brand-600">Copilot</span>
+        </Link>
+        <nav className="flex items-center gap-4 text-sm">
+          <Link href="/" className="rounded text-muted hover:text-brand-700">About</Link>
+          <Link href="/reviews" className="rounded text-muted hover:text-brand-700">Reviews</Link>
+          <Link href="/queue" className="rounded text-muted hover:text-brand-700">Demo</Link>
+        </nav>
+      </div>
+      <div className={`mx-auto ${shell} px-4 pb-2 text-[11px] text-muted sm:px-6`}>{AFFILIATION}</div>
+    </header>
+  );
+}
+
 export function MarkdownDoc({ markdown, eyebrow, actions, wide = false }: { markdown: string; eyebrow: string; actions?: React.ReactNode; wide?: boolean }) {
   const shell = wide ? "max-w-7xl" : "max-w-4xl";
   return (
     <div className="flex min-h-screen flex-col bg-surface">
-      <header className="border-b border-line bg-white print:hidden">
-        <div className={`mx-auto flex ${shell} flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6`}>
-          <Link href="/" className="rounded font-display text-sm font-semibold text-ink">
-            GST Exception Resolution <span className="text-brand-600">Copilot</span>
-          </Link>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/" className="rounded text-muted hover:text-brand-700">About</Link>
-            <Link href="/queue" className="rounded text-muted hover:text-brand-700">Demo</Link>
-          </nav>
-        </div>
-        <div className={`mx-auto ${shell} px-4 pb-2 text-[11px] text-muted sm:px-6`}>{AFFILIATION}</div>
-      </header>
+      <DocHeader shell={shell} />
       <main className={`doc-main mx-auto w-full flex-1 px-4 py-10 sm:px-6 sm:py-12 ${wide ? "doc-wide max-w-7xl" : "max-w-[720px]"}`}>
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
           <p className="h-section">{eyebrow}</p>

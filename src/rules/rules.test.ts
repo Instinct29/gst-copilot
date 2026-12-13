@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { compareInvoiceNumbers, matchScore } from "./matchScore";
 import { pendingAllowed } from "./pendingAllowed";
 import { recommend } from "./recommend";
-import { rank, summarise } from "./priority";
+import { priorityLevel, rank, summarise } from "./priority";
 import { getInvoice, invoices, HERO_TYPO_A, HERO_TYPO_B, CREDIT_NOTE, IMS_CHECKPOINT } from "@/data/invoices";
 import { otherSupplierSummaries } from "@/data/suppliers";
 
@@ -182,5 +182,20 @@ describe("demo scenario integrity", () => {
   it("hero supplier ranks first", () => {
     const k = rank(summarise("kaveri", "K", "G", invoices));
     expect(otherSupplierSummaries.every((o) => rank(o).score < k.score)).toBe(true);
+  });
+});
+
+describe("priorityLevel", () => {
+  it("maps rules-based points to a plain-language level", () => {
+    expect(priorityLevel(99)).toBe("High");
+    expect(priorityLevel(60)).toBe("High");
+    expect(priorityLevel(39)).toBe("Medium");
+    expect(priorityLevel(29)).toBe("Low");
+  });
+  it("ranks the hero supplier High and first", () => {
+    const k = invoices.filter((i) => i.supplierId === "kaveri");
+    const hero = rank(summarise("kaveri", "Kaveri", "x", k));
+    expect(priorityLevel(hero.score)).toBe("High");
+    expect(otherSupplierSummaries.map(rank).every((r) => r.score < hero.score)).toBe(true);
   });
 });

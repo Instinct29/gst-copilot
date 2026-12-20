@@ -6,13 +6,13 @@
 
 ## Discovery & research
 
-Claude (chat) mapped Masters India's product, docs and competitors, and found the status-based IMS gap (Probable Match / Mismatch → Reject) that the whole prototype is built on. A peer corrected early domain mistakes.
+Claude (chat) mapped a leading GST software provider's product, docs and competitors, and found the status-based IMS gap (Probable Match / Mismatch → Reject) that the whole prototype is built on. A peer corrected early domain mistakes.
 
 ### 1 · Claude (chat)
 
 > Let's scrape their websites and LinkedIn…
 
-**Outcome:** Mapped Masters India's product, docs and competitors; shortlisted 4 ideas
+**Outcome:** Mapped a leading GST software provider's product, docs and competitors; shortlisted 4 ideas
 
 ### 2 · Claude (chat)
 
@@ -24,7 +24,7 @@ Claude (chat) mapped Masters India's product, docs and competitors, and found th
 
 > Before building more: do we need more R&D? Do the R&D at the best level before we finalise the approach.
 
-**Outcome:** Found the status-based IMS rule gap (Mismatch → Reject) in Masters India's own docs
+**Outcome:** Found the status-based IMS rule gap (Mismatch → Reject) in the provider's own docs
 
 ### 4 · Peer review of AI output
 
@@ -61,7 +61,7 @@ Claude Code confirmed the locked approach in 10 lines and proposed a 6-screen sp
 
 ## Build
 
-Claude Code built the Next.js prototype, rules engine, tests and in-session AI outputs, then the Masters India-inspired theme and the mobile menu. Build prompts were drafted with Claude (chat), as shown on slide 2.
+Claude Code built the Next.js prototype, rules engine, tests and in-session AI outputs, then a fintech-inspired theme and the mobile menu. Build prompts were drafted with Claude (chat), as shown on slide 2.
 
 ### 7 · Claude Code
 
@@ -79,7 +79,7 @@ Claude Code built the Next.js prototype, rules engine, tests and in-session AI o
 
 > Updated CLAUDE.md and added SOURCES.md; read both. Two fixes:
 > 1. Credit notes CAN be kept Pending for one tax period since Oct 2025. Ours was already Pending in Oct-2026, so Pending is blocked for Nov-2026 and the Copilot should give that reason. pendingAllowed should check prior Pending history, not just the document type. Update the tests.
-> 2. Typo A existing status = "Probable Match", Typo B = "Invoice Number Mismatch", both recommended Reject, as in Masters India's table.
+> 2. Typo A existing status = "Probable Match", Typo B = "Invoice Number Mismatch", both recommended Reject, as in the provider's table.
 > 3. Put the SOURCES.md links on the About page.
 > 4. No API key; I don't want to spend on this. Run the prompts in src/ai/prompts.ts yourself in this session and save the outputs to src/ai/generated/outputs.json in the same format. Set the source to "Generated in a Claude Code session (cached for demo reliability)". Keep the exact prompts in the file.
 > 5. Follow the safety rules in CLAUDE.md strictly. Log this in PROMPTS.md.
@@ -89,18 +89,18 @@ Claude Code built the Next.js prototype, rules engine, tests and in-session AI o
 ### 9 · Claude Code
 
 > SOURCES.md and the updated CLAUDE.md are now in the repo root. Read both.
-> 1. Put the SOURCES.md links on the About page: the Masters India IMS doc next to the recommendation table, and a short Sources section at the bottom.
+> 1. Put the SOURCES.md links on the About page: the provider's IMS doc next to the recommendation table, and a short Sources section at the bottom.
 > 2. Check that CLAUDE.md line 47 matches the one-period Pending rule in the code.
 > 3. Log this in PROMPTS.md.
 
-**Outcome:** Found both files in `gst-copilot/`. The About page now links the Masters India IMS Invoice Actions doc under the table, with a note that recommendations aren't auto-applied, and has a 7-link Sources section at the bottom. CLAUDE.md line 47 matches `pendingAllowed` (type + prior Pending history, one period). Differences flagged: the code also limits amendments, the "declare ITC reduction" step on Accept isn't shown in the UI, and the Typo B digits in CLAUDE.md are 0418/0481 while the code uses 0672/0627.
+**Outcome:** Found both files in `gst-copilot/`. The About page now links the provider's IMS Invoice Actions doc under the table, with a note that recommendations aren't auto-applied, and has a 7-link Sources section at the bottom. CLAUDE.md line 47 matches `pendingAllowed` (type + prior Pending history, one period). Differences flagged: the code also limits amendments, the "declare ITC reduction" step on Accept isn't shown in the UI, and the Typo B digits in CLAUDE.md are 0418/0481 while the code uses 0672/0627.
 
 ### 10 · Claude Code
 
 > 1. Keep Typo B as 0672 vs 0627.
 > 2. Update CLAUDE.md to match the code: the Typo B digits; the one-period Pending rule also applies to amendments; ITC reduction on Accept is a note only (no amount field).
 > 3. Move PROMPTS.md into gst-copilot/ so it's in the repo, and point the About page link to it.
-> 4. Delete the old Z:\JobHunt\MastersIndia\CLAUDE.md so there's only one version.
+> 4. Delete the old CLAUDE.md in the parent folder so there's only one version.
 > 5. Log this in PROMPTS.md.
 
 **Outcome:** Updated CLAUDE.md lines 47, 58 and 59 to match the code. Moved PROMPTS.md into `gst-copilot/`. The About page link points to `/PROMPTS.md`, which a static route serves from the repo file at build time; it can be switched to the GitHub URL once the repo exists. Deleted the old root CLAUDE.md, so `gst-copilot/` is now the single source.
@@ -108,7 +108,7 @@ Claude Code built the Next.js prototype, rules engine, tests and in-session AI o
 ### 13 · Claude Code + built-in browser
 
 > Next, UI polish, in two parts:
-> 1. Theme: open mastersindia.co and their docs site, pull their colour palette (primary, accent, background, text) and font style, and apply them as our design tokens in Tailwind, so the prototype feels like a feature inside their product. Don't use their logo or claim it's their product; keep a small label "Prototype for Masters India APM assignment · not affiliated · fictional data".
+> 1. Theme: open the provider's website and docs site, pull their colour palette (primary, accent, background, text) and font style, and apply them as our design tokens in Tailwind, so the prototype feels like a feature inside their product. Don't use their logo or claim it's their product; keep a small label "Prototype · not affiliated with any company · fictional data".
 > 2. Polish:
 >    1. A proper header (product name, period, rules version, a small demo-mode pill) and a footer (prototype note, links to repo, PROMPTS.md, sources).
 >    2. Consistent spacing and type scale, cleaner cards and tables, consistent badge colours (exception vs ITC status clearly different), hover/focus states.
@@ -117,7 +117,7 @@ Claude Code built the Next.js prototype, rules engine, tests and in-session AI o
 >    5. Check it looks fine on a laptop screen and doesn't break on mobile.
 > 3. Keep all text, logic and tests as they are: styling only. Run tests and build, check in the browser, then commit and push. Log in PROMPTS.md.
 
-**Outcome:** Sampled computed styles from mastersindia.co (Poppins; blues #1890FF/#0C75FF; heading #1D2B36; body #556575; orange #FFA653) and docs.mastersindia.co (Inter; #F6F7FA background; #E0EEFF tint). Set them as Tailwind v4 `@theme` tokens (brand-50…900, accent, ink, muted, surface, line, font-display/sans) with the sources noted in `globals.css`. No logo or brand assets. The affiliation label is in the header, the About page and the footer. Buttons use the deeper #0C75FF and darker shades for white-text contrast. New header (product name, period, rules version, demo-mode pill), shared footer (note, repo, PROMPTS.md, Sources anchor) and a 5-step "you are here" indicator. Badges: exception = square chip with a dot; ITC = dashed violet pill with an icon. Global focus-visible ring, hover states, table header/row styling, and a gradient brand-bordered hero Copilot card. Tables scroll inside their cards on mobile. Checked at 1366×768 and 375px (no page-level horizontal overflow; no console errors). 36 tests pass, logic untouched. Known gap: on mobile the sidebar is hidden, so the OKR dashboard is only reachable by URL.
+**Outcome:** Sampled computed styles from the provider's website (Poppins; blues #1890FF/#0C75FF; heading #1D2B36; body #556575; orange #FFA653) and its docs site (Inter; #F6F7FA background; #E0EEFF tint). Set them as Tailwind v4 `@theme` tokens (brand-50…900, accent, ink, muted, surface, line, font-display/sans) with the sources noted in `globals.css`. No logo or brand assets. The affiliation label is in the header, the About page and the footer. Buttons use the deeper #0C75FF and darker shades for white-text contrast. New header (product name, period, rules version, demo-mode pill), shared footer (note, repo, PROMPTS.md, Sources anchor) and a 5-step "you are here" indicator. Badges: exception = square chip with a dot; ITC = dashed violet pill with an icon. Global focus-visible ring, hover states, table header/row styling, and a gradient brand-bordered hero Copilot card. Tables scroll inside their cards on mobile. Checked at 1366×768 and 375px (no page-level horizontal overflow; no console errors). 36 tests pass, logic untouched. Known gap: on mobile the sidebar is hidden, so the OKR dashboard is only reachable by URL.
 
 ### 14 · Claude Code
 
@@ -197,7 +197,7 @@ Each round found GST logic or UX problems that the automated tests had missed; e
 > 4. Remove the similarity % everywhere; keep the field-by-field checks.
 > 5. AI role: the investigation prompt should reason from the invoice-copy evidence, not just restate rules. Update prompts to p1.4, regenerate outputs, update the follow-up email (no Typo A item; Typo B asks which number is right).
 > 6. Dashboard: North Star = "% of IMS exceptions decided before draft GSTR-2B with evidence attached"; value metric = "ITC delayed by avoidable Pending/Reject (₹, should fall)". Remove "₹5L recovered".
-> 7. Positioning: on the About page, say Masters India already has Force Match, tolerances and auto-accept rules; the Copilot makes that review queue evidence-based and deadline-aware instead of one invoice at a time. The supplier email is part of the loop, not a headline feature.
+> 7. Positioning: on the About page, say GST compliance platforms already have Force Match, tolerances and auto-accept rules; the Copilot makes that review queue evidence-based and deadline-aware instead of one invoice at a time. The supplier email is part of the loop, not a headline feature.
 > 8. Update docs/writeup.md to match (Typo A Accept + register fix backed by the invoice copy, the AI reading evidence, Force Match positioning, conditional 2B timing, the new North Star). Keep it 300–500 words, keep the "not validated with real accountants yet" line, and add the round-16 mistake to "What failed".
 > 9. Update tests, README and About page wording to match. Run tests, build, browser check, commit, push. Log in PROMPTS.md (note that this review caught a domain error from round 16).
 > 
@@ -209,7 +209,7 @@ Each round found GST logic or UX problems that the automated tests had missed; e
 
 > Go ahead and start doing whatever you suggested.
 
-**Outcome:** **This review caught a domain error I introduced in round 16 (prompt 16):** Typo A was "Pending, ask the supplier to correct the number", but the supplier's INV/26-27/418 is the legal number and our ERP reformatted ours. **Rules v1.4**: Typo A carries a simulated invoice copy (new `Invoice OCR` source); when the copy confirms the supplier's number the code is `accept_fix_register`: "Accept in IMS and fix our purchase register (Force Match). No request to the supplier." Without an invoice copy it falls back to Pending with a remark (tested). New `itcEffects` per option (Accept: ₹18,000 counts in Nov ITC if the supplier files by the cut-off; Pending: deferred to a later period; Reject: out of GSTR-2B until re-reported), shown as a card on Typo A/B. Typo B stays Pending with a remark, now citing "no invoice copy is available". Where the supplier hasn't filed Nov GSTR-1, deemed acceptance is conditional ("goes into the Nov-2026 draft GSTR-2B only if the supplier files by the cut-off; otherwise it moves to the next period") in the recommendations, the queue KPI, the priority reasons and a supplier-page notice. The similarity % is gone (field checks remain; IRN check now reads the invoice copy). Accept + register fix is a new decision; the audit says "purchase register fix recommended (Force Match in our books)", and next period closes it when reconciliation confirms the corrected register. The follow-up email and Simulate cover only documents that need the supplier (`needsSupplier`), so Typo A is out of the email. Demo state version 3. **Prompts p1.4** ("Reason from evidence, do not restate the rules"; never ask the supplier to change a number the invoice copy confirms; Reject never "moves ITC to next month"); facts gain `invoiceCopy`, `itcEffects` and the conditional 2B timing; outputs regenerated (run 5). **Dashboard**: North Star "% of IMS exceptions decided before draft GSTR-2B with evidence attached", value metric "ITC delayed by avoidable Pending/Reject (₹, should fall)"; "₹5L recovered" removed; charts plot those. **About/README**: enterprise AP/GST team with several GSTINs; Masters India already has Force Match, tolerances and auto-accept rules, and the Copilot makes the remaining review queue evidence-based and deadline-aware; supplier email is part of the loop. **Write-up** rewritten to 482 words with the round-16 mistake in "What failed" and the "not validated" line kept. **Deck**: suggested text for slides 1, 2, 4, 5 in `docs/deck-slide-updates.md` (deck itself not re-exported). 48 tests pass, build OK. Browser-checked Typo A/B, supplier, queue, follow-up (no Typo A item), simulate (Typo A resolves via register fix), dashboard, About; fixed a 375px overflow on investigation pages (field-checks table and long source tag).
+**Outcome:** **This review caught a domain error I introduced in round 16 (prompt 16):** Typo A was "Pending, ask the supplier to correct the number", but the supplier's INV/26-27/418 is the legal number and our ERP reformatted ours. **Rules v1.4**: Typo A carries a simulated invoice copy (new `Invoice OCR` source); when the copy confirms the supplier's number the code is `accept_fix_register`: "Accept in IMS and fix our purchase register (Force Match). No request to the supplier." Without an invoice copy it falls back to Pending with a remark (tested). New `itcEffects` per option (Accept: ₹18,000 counts in Nov ITC if the supplier files by the cut-off; Pending: deferred to a later period; Reject: out of GSTR-2B until re-reported), shown as a card on Typo A/B. Typo B stays Pending with a remark, now citing "no invoice copy is available". Where the supplier hasn't filed Nov GSTR-1, deemed acceptance is conditional ("goes into the Nov-2026 draft GSTR-2B only if the supplier files by the cut-off; otherwise it moves to the next period") in the recommendations, the queue KPI, the priority reasons and a supplier-page notice. The similarity % is gone (field checks remain; IRN check now reads the invoice copy). Accept + register fix is a new decision; the audit says "purchase register fix recommended (Force Match in our books)", and next period closes it when reconciliation confirms the corrected register. The follow-up email and Simulate cover only documents that need the supplier (`needsSupplier`), so Typo A is out of the email. Demo state version 3. **Prompts p1.4** ("Reason from evidence, do not restate the rules"; never ask the supplier to change a number the invoice copy confirms; Reject never "moves ITC to next month"); facts gain `invoiceCopy`, `itcEffects` and the conditional 2B timing; outputs regenerated (run 5). **Dashboard**: North Star "% of IMS exceptions decided before draft GSTR-2B with evidence attached", value metric "ITC delayed by avoidable Pending/Reject (₹, should fall)"; "₹5L recovered" removed; charts plot those. **About/README**: enterprise AP/GST team with several GSTINs; GST compliance platforms already have Force Match, tolerances and auto-accept rules, and the Copilot makes the remaining review queue evidence-based and deadline-aware; supplier email is part of the loop. **Write-up** rewritten to 482 words with the round-16 mistake in "What failed" and the "not validated" line kept. **Deck**: suggested text for slides 1, 2, 4, 5 in `docs/deck-slide-updates.md` (deck itself not re-exported). 48 tests pass, build OK. Browser-checked Typo A/B, supplier, queue, follow-up (no Typo A item), simulate (Typo A resolves via register fix), dashboard, About; fixed a 375px overflow on investigation pages (field-checks table and long source tag).
 
 ### 22 · Review round
 
@@ -225,7 +225,7 @@ Each round found GST logic or UX problems that the automated tests had missed; e
 >    4. Make sure the log shows that review prompts were drafted with Claude chat and checked and sent by me (the workflow on slide 2).
 >    5. Keep the "AI generation runs" table and the full "What failed / was corrected" section unchanged.
 > 4. Make the Copilot card summary on the investigation page fit in full (currently cut off at "Accept, then Force…").
-> 5. New deck files are at "Z:\JobHunt\MastersIndia\GST Exception Resolution Copilot.pdf" and "….pptx". Replace docs/deck.pdf and docs/deck.pptx, and delete docs/deck-slide-updates.md since it's done.
+> 5. New deck files are at "…\GST Exception Resolution Copilot.pdf" and "….pptx". Replace docs/deck.pdf and docs/deck.pptx, and delete docs/deck-slide-updates.md since it's done.
 > 6. Run tests, build, browser check (/, /PROMPTS.md, investigation page, at laptop and mobile width), commit, push. Log this prompt too.
 
 **Outcome:** Card summary unclamped, so the Typo A summary shows in full. About: the status-table card uses `self-start`, so it fits its content instead of stretching to the left column's height. /PROMPTS.md now renders in a wide mode (max-w-7xl): tables wrap their text instead of scrolling, and below 640px each table row stacks into a card. This log was restructured into the five phases with summaries; each prompt was lightly edited into numbered instructions, with the meaning unchanged and the verbatim originals in git history (commit 1c3bb50 and earlier). Entries became sections instead of table rows, because numbered instructions can't go inside a markdown table cell. The tool line shows that review prompts were drafted with Claude (chat), then checked and sent by Manthan. The AI generation runs table and the What failed section are unchanged (copied byte for byte). On phones, stacked table cells show their column name (a small rehype step copies each header onto its cells). CLAUDE.md's logging rule now allows light edits for readability, but still forbids merging or inventing prompts. The deck was replaced with the new PDF/PPTX (slide 2 says "21 logged prompts"; this entry makes it 22), and docs/deck-slide-updates.md was deleted. 48 tests pass, build OK. Browser-checked at 1366px and 375px: the About table card ends at its content; /PROMPTS.md has no page or table horizontal scroll, seven phase/section headings and numbered prompts; the Typo A summary shows in full; no page overflow.
@@ -236,7 +236,7 @@ Added the deck and write-up to the repo, served them as proper pages in the app,
 
 ### 17 · Claude Code + built-in browser
 
-> I downloaded the deck. The files are at "Z:\JobHunt\MastersIndia\GST Exception Resolution Copilot".
+> I downloaded the deck. The files are at "…\GST Exception Resolution Copilot".
 > 1. Copy them into the repo as docs/deck.pptx and docs/deck.pdf.
 > 2. In src/data/links.ts, set the deck link to the PDF (served from the app so it opens in the browser) and add a small "download .pptx" link next to it.
 > 3. Add both links to the README.
@@ -246,18 +246,18 @@ Added the deck and write-up to the repo, served them as proper pages in the app,
 
 ### 18 · Claude Code + built-in browser
 
-> Added writeup.md at "Z:\JobHunt\MastersIndia\writeup.md".
+> Added writeup.md at "…\writeup.md".
 > 1. Copy it into the repo as docs/writeup.md.
 > 2. Serve it from the app like PROMPTS.md (e.g. /writeup) and set the write-up link in src/data/links.ts to it.
 > 3. Also replace docs/deck.pdf and docs/deck.pptx with the re-downloaded versions at <paths>.
 > 4. Add the write-up link to the README.
 > 5. Check the About page has no "coming soon" left, then commit and push. Log in PROMPTS.md.
 
-**Outcome:** Copied the write-up to `docs/writeup.md`. Added a static `/writeup` route (plain text so it opens in the browser, read at build time) and set `LINKS.writeup` = "/writeup". The README links it. Browser-checked: About shows no "coming soon", and `/writeup` returns 200 with the full 3,081 bytes. **Deck not replaced:** the message gave the placeholder "<paths>" instead of real paths, and the deck files in Z:\JobHunt\MastersIndia are byte-identical (MD5) to docs/, so there was nothing new to copy. Waiting for the actual paths. 45 tests pass, build OK.
+**Outcome:** Copied the write-up to `docs/writeup.md`. Added a static `/writeup` route (plain text so it opens in the browser, read at build time) and set `LINKS.writeup` = "/writeup". The README links it. Browser-checked: About shows no "coming soon", and `/writeup` returns 200 with the full 3,081 bytes. **Deck not replaced:** the message gave the placeholder "<paths>" instead of real paths, and the deck files in the parent folder are byte-identical (MD5) to docs/, so there was nothing new to copy. Waiting for the actual paths. 45 tests pass, build OK.
 
 ### 19 · Claude Code + built-in browser
 
-> I re-downloaded the latest deck: "Z:\JobHunt\MastersIndia\GST Exception Resolution Copilot.pdf" and "…Copilot.pptx".
+> I re-downloaded the latest deck: "…\GST Exception Resolution Copilot.pdf" and "…Copilot.pptx".
 > 1. Replace docs/deck.pdf and docs/deck.pptx with them (slide 2 should now say "16 logged prompts" and "Caught 4 GST errors tests missed").
 > 2. /writeup and /PROMPTS.md show raw markdown on a black background. Render both as proper pages: same header/footer and theme as the About page, light background, readable width (~720px), real headings, bullets, tables and quotes.
 > 3. On /PROMPTS.md, make the wide tables scroll inside their box instead of breaking the page.
@@ -308,7 +308,7 @@ Four professionals (a CA, an audit consultant, a Big 4 manager and a product man
 | 5 | 13 Dec 2026 | claude-opus-5-5 (Claude Code session, no API call) | All 4, prompt version **p1.4** | `src/ai/generated/outputs.json` (replaces run 4) | Typo A now reasons from the invoice copy (OCR, simulated): Accept in IMS and fix our register by Force Match, no request to the supplier, with the ITC effect of each option. Typo B cites the missing invoice copy. GSTR-2B timing is conditional on the supplier filing by the cut-off. The email drops Typo A and asks which Typo B number is correct. The credit note is unchanged. Tests check that no output asks the supplier to correct Typo A's number. |
 
 ## What failed / was corrected (for the write-up)
-- Early idea "AI drafts supplier emails": already exists at Masters India and competitors → dropped as a headline.
+- Early idea "AI drafts supplier emails": already exists at GST software providers and competitors → dropped as a headline.
 - Queue logic used "days to the 14th" as a deadline → corrected to GSTR-3B date + 14th checkpoint + Section 16(4).
 - Typo example let AI imply "same invoice" → changed to rules-computed candidate match + stated uncertainty.
 - **Human review caught a GST error in AI output (prompt 11):** the p1.0 outputs said "verify" or "keep under review" meant the record "stays open". In IMS, a record with no action is deemed accepted at draft GSTR-2B generation on the 14th. The safety scan only checked banned phrases, so it couldn't catch a domain-logic mistake. Fixed at the source: the rule went into the system prompt, the facts (`imsRules`) and the rules engine, and Typo B became an explicit Pending with a remark. "Exposure" was also wrong for a credit note and became "potential ITC reduction if accepted". Lesson: the accountant/domain review step is needed, not optional, and every fix becomes a test.

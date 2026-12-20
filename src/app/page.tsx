@@ -12,15 +12,11 @@ const DELIVERABLES: { href: string; label: string; icon: typeof FileText; extern
   { href: LINKS.repo, label: "GitHub repo", icon: Code2, external: true },
 ];
 
-// Links from SOURCES.md.
-const SOURCES = {
-  imsActions: "https://docs.mastersindia.co/masters-india-gst-software/introduction/invoice-management-system-ims/ims-invoice-actions",
-};
-
+// From SOURCES.md. Provider docs are named generically and not linked (public sharing).
 const SOURCE_LIST: [string, string, string][] = [
-  ["Masters India: IMS Invoice Actions", SOURCES.imsActions, "status-based recommendation table"],
-  ["Masters India: IMS vs Purchase Register reconciliation", "https://docs.mastersindia.co/masters-india-gst-software/introduction/reconciliation/ims-vs-purchase-register-reconciliation", "Invoice Number Mismatch bucket"],
-  ["Masters India: Track Return API", "https://docs.mastersindia.co/gst-verification-api/track-return", "proves filing status only, not that an invoice was reported"],
+  ["GST software provider docs: IMS Invoice Actions", "", "status-based recommendation table"],
+  ["GST software provider docs: IMS vs Purchase Register reconciliation", "", "Invoice Number Mismatch bucket"],
+  ["GST software provider docs: Track Return API", "", "proves filing status only, not that an invoice was reported"],
   ["ClearTax: IMS FAQ", "https://cleartax.in/s/faqs-on-invoice-management-system-ims-gst", "draft GSTR-2B on the 14th, recompute, deemed acceptance"],
   ["GSTN advisory (via Maharashtra GST)", "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1768890416_375%20Attention%20%20Important%20Advisory%20on%20IMS.pdf", "credit-note Pending from the Oct 2025 period"],
   ["Sovos: credit note Pending", "https://sovos.com/in/wiki/?p=1010", "a credit note held Pending once must then be Accepted or Rejected"],
@@ -59,7 +55,7 @@ export default function About() {
       <div className="mx-auto max-w-4xl px-4 py-2 text-[11px] text-muted sm:px-6">{AFFILIATION}</div>
     </div>
     <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
-      <p className="h-section">Associate Product Manager assignment · Masters India</p>
+      <p className="h-section">A GST compliance problem I studied in fintech companies</p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">GST Exception Resolution <span className="text-brand-600">Copilot</span></h1>
       <p className="mt-2 text-lg text-muted sm:text-xl">From status-based rules to evidence-based resolution.</p>
 
@@ -104,7 +100,7 @@ export default function About() {
         <div>
           <h2 className="text-lg font-semibold">The problem</h2>
           <p className="mt-2 text-slate-700">
-            For an enterprise AP / GST team handling many suppliers across several GSTINs. Masters India already has
+            For an enterprise AP / GST team handling many suppliers across several GSTINs. GST compliance platforms already have
             <b> Force Match</b>, tolerances and auto-accept rules. What reaches the review queue is the hard part: based on public
             documentation, IMS action recommendations there are driven by reconciliation <i>status</i>, so an invoice whose number
             differs only in format still gets a recommended <b>Reject</b>, reviewed one invoice at a time.
@@ -130,9 +126,7 @@ export default function About() {
           </table>
           <p className="mt-3 border-t border-line/70 pt-2 text-xs text-slate-500">
             Source:{" "}
-            <a href={SOURCES.imsActions} target="_blank" rel="noreferrer" className="text-brand-600 underline">
-              Masters India docs, IMS Invoice Actions
-            </a>
+            public GST software provider docs, IMS Invoice Actions
             . These are recommendations, not automatic actions: the user selects invoices, acts, then uploads to the GST portal.
           </p>
         </div>
@@ -165,8 +159,8 @@ export default function About() {
         <h2 className="h-section">Sources (public documentation, checked 12 Dec 2026)</h2>
         <ul className="mt-3 space-y-1.5 text-sm">
           {SOURCE_LIST.map(([label, href, note]) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer" className="text-brand-600 underline">{label}</a>
+            <li key={label}>
+              {href ? <a href={href} target="_blank" rel="noreferrer" className="text-brand-600 underline">{label}</a> : <span className="text-ink">{label}</span>}
               <span className="text-slate-500">: {note}</span>
             </li>
           ))}

@@ -1,9 +1,9 @@
 # Write-up: building the GST Exception Resolution Copilot
 
-**Manthan Gour · Masters India APM assignment · 14 Dec 2026**
+**Manthan Gour · a GST compliance problem I studied in fintech companies · 14 Dec 2026**
 
 ## How AI cut the cycle
-I used AI in four roles and kept the decisions myself. **Claude (chat)** read Masters India's public docs and the JD, and helped me narrow four ideas to one. Masters India already has Force Match, tolerances and auto-accept rules, but its IMS table still maps *Probable Match* and *Invoice Number Mismatch* to a recommended *Reject*. The Copilot makes that review queue evidence-based and deadline-aware instead of one invoice at a time. Claude drafted **CLAUDE.md**, the brief **Claude Code** read before building the prototype, rules engine and tests. The AI text is generated from versioned prompts and cached, so the demo is free and reliable.
+I used AI in four roles and kept the decisions myself. **Claude (chat)** read public GST software docs and the JD, and helped me narrow four ideas to one. GST compliance platforms already have Force Match, tolerances and auto-accept rules, but a leading platform's public IMS table still maps *Probable Match* and *Invoice Number Mismatch* to a recommended *Reject*. The Copilot makes that review queue evidence-based and deadline-aware instead of one invoice at a time. Claude drafted **CLAUDE.md**, the brief **Claude Code** read before building the prototype, rules engine and tests. The AI text is generated from versioned prompts and cached, so the demo is free and reliable.
 
 Idea to live deployment took about 1.5 hours, then several review rounds: 24 logged prompts, 50 tests, prompts p1.0 → p1.4.
 

@@ -6,7 +6,7 @@
 
 **User reviews:** reviewed on 13 Dec 2026 by 4 professionals (a CA, an audit consultant, a Big 4 manager and a product manager). The [/reviews](https://gst-copilot-tau.vercel.app/reviews) page has their quotes, my session notes, what changed and the roadmap.
 
-A working prototype built for the Associate Product Manager take-home at Masters India. It is an AI resolution layer on top of existing GST reconciliation and IMS automation, for an enterprise AP / GST team handling many suppliers across several GSTINs. Masters India already has Force Match, tolerances and auto-accept rules; the Copilot makes the review queue that remains evidence-based and deadline-aware instead of one invoice at a time. All company, supplier and invoice data is fictional.
+A working prototype built around a GST compliance problem I studied in fintech companies. It is an AI resolution layer on top of existing GST reconciliation and IMS automation, for an enterprise AP / GST team handling many suppliers across several GSTINs. GST compliance platforms already have Force Match, tolerances and auto-accept rules; the Copilot makes the review queue that remains evidence-based and deadline-aware instead of one invoice at a time. All company, supplier and invoice data is fictional.
 
 ## The problem
 

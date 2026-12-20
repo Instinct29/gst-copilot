@@ -7,7 +7,7 @@ const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600", "700"], var
 
 export const metadata: Metadata = {
   title: "GST Exception Resolution Copilot",
-  description: "From status-based rules to evidence-based resolution. A prototype for a Masters India APM assignment.",
+  description: "From status-based rules to evidence-based resolution. A prototype for a GST compliance problem I studied in fintech companies.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

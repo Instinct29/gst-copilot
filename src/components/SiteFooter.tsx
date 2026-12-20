@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LINKS } from "@/data/links";
 
-export const AFFILIATION = "Prototype for Masters India APM assignment · not affiliated · fictional data";
+export const AFFILIATION = "Prototype · not affiliated with any company · fictional data";
 
 export function SiteFooter() {
   return (
